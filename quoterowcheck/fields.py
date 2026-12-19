@@ -21,7 +21,9 @@ ALIASES = {
     "qty": "qty|quantity|quantities|order qty|order quantity|q ty|units|count|ordered|quantity ordered|estimated quantity|no of units|qty ordered|order q ty|volume|quantity qty|pcs",
     "price": "unit price|price|rate|unit cost|unit rate|price per unit|cost per unit|unitprice|u price|price each|each|rate per unit|unit value|price unit|price per item|unit selling price|unit price excl vat|unit price ex vat|price per piece|list price|unit rate price",
     "amount": "amount|line total|total|total amount|extended price|total price|value|total cost|line amount|line value|subtotal|sub total|ext price|extended cost|net amount|net total|quoted amount|line subtotal|extension|item total|net value|line cost|ext cost|price total|amount excl vat|line price|final amount",
-    "sku": "sku|code|product code|item code|item number|part number|part no|item no|line no|number|ref|reference|part|id|product id|item id|no|s no|sl no|line|sr no|pos|article no|catalog no",
+    "sku": "sku|code|product code|item code|item number|part number|part no|item no|ref|reference|part|id|product id|item id|article no|catalog no",
+    # Keep row numbers as layout anchors. They change when a supplier reorders products.
+    "position": "line no|line number|number|no|s n|s no|sl no|line|sr no|pos|position|row|row no|row number",
     "unit": "uom|u m|unit|unit of measure|unit of measurement|measure|u o m|pack size|uom unit",
     "discount": "discount|discount rate|disc|disc rate|discount amount|rebate|rebate rate|discount pct|discount percent",
     "currency": "currency|ccy|currency code|curr",
@@ -49,11 +51,15 @@ def header(value):
 
 
 def map_columns(labels):
-    """Prefer unambiguous, longer field names when several columns match."""
+    """Prefer explicit product identifiers. Keep position labels in the raw table."""
     mapping = {}
     for i, label in sorted(enumerate(labels), key=lambda it: -len(normalize(it[1]))):
         name = header(label)
-        if name and name not in mapping:
+        if name == "position":
+            continue
+        if name == "sku" and normalize(label) == "sku":
+            mapping[name] = i
+        elif name and name not in mapping:
             mapping[name] = i
     return mapping
 

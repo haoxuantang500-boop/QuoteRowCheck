@@ -191,3 +191,26 @@ def test_equivalent_percentage_discounts_match_across_labels():
     rate = doc("Item,Qty,Unit price,Discount %,Amount\nPanel,2,100,5,190")
     explicit = doc("Item,Qty,Unit price,Discount,Amount\nPanel,2,100,5.0%,190")
     assert compare(rate, explicit)["counts"]["unchanged"] == 1
+
+
+@pytest.mark.parametrize("position", ["Line No.", "S/N", "No.", "Sl No", "Pos.", "Line #", "Sr. No."])
+def test_reordered_position_numbers_are_not_product_identifiers(position):
+    columns = f"{position},Description,Qty,Price,Amount\n"
+    a = doc(columns + "1,Board,1,5,5\n2,Bolt,2,7,14")
+    b = doc(columns + "1,Bolt,2,7,14\n2,Board,1,5,5")
+    delta = compare(a, b)
+    assert delta["by"] == "item"
+    assert delta["counts"]["unchanged"] == 2
+    assert a.source.rows[0].cells[0] == "1"
+
+
+def test_an_explicit_sku_has_priority_over_a_longer_number_label():
+    columns = "Item No.,SKU,Description,Qty,Unit price,Amount\n"
+    a = doc(columns + "1,AB-01,Washer,1,5,5\n2,AB-02,Washer,2,7,14")
+    b = doc(columns + "1,AB-02,Washer,2,7,14\n2,AB-01,Washer,1,6,6")
+    delta = compare(a, b)
+    assert delta["by"] == "sku"
+    assert delta["counts"]["unchanged"] == delta["counts"]["changed"] == 1
+    first = next(r for r in delta["rows"] if r["key"] == "ab-01")
+    assert first["changed"] == ["price", "amount"]
+    assert first["delta"] == "1"
