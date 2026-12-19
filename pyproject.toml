@@ -7,6 +7,9 @@ name = "quoterowcheck"
 version = "0.1.0"
 description = "Review supplier quotes against their source documents, locally."
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE", "NOTICE.md"]
+authors = [{name = "QuoteRowCheck contributors"}]
 requires-python = ">=3.11,<3.15"
 keywords = ["pdf", "document-ai", "table-extraction", "ocr", "procurement"]
 dependencies = [
@@ -30,7 +33,15 @@ quoterowcheck = "quoterowcheck.cli:main"
 [tool.hatch.build.targets.wheel]
 packages = ["quoterowcheck"]
 [tool.hatch.build.targets.sdist]
-include = ["/quoterowcheck", "/scripts", "/tutorial", "/Start.cmd", "/Start.command", "/START_HERE.md", "/frontend/demo.config.ts", "/frontend/public", "/tests", "/frontend/src", "/frontend/index.html", "/frontend/package.json", "/frontend/pnpm-lock.yaml", "/frontend/tsconfig.json", "/frontend/vite.config.ts", "/README.md", "/LICENSE", "/NOTICE.md"]
+include = [
+  "/quoterowcheck", "/scripts", "/tests", "/benchmarks", "/tutorial", "/docs",
+  "/frontend/src", "/frontend/public", "/frontend/e2e", "/frontend/*.ts",
+  "/frontend/screenshots.mjs", "/frontend/.prettierrc.json",
+  "/frontend/index.html", "/frontend/*.json", "/frontend/pnpm-lock.yaml",
+  "/Start.cmd", "/Start.command", "/START_HERE.md", "/index.html",
+  "/README.md", "/CONTRIBUTING.md", "/LICENSE", "/NOTICE.md", "/uv.lock",
+  "/requirements.txt",
+]
 [tool.ruff]
 line-length = 104
 target-version = "py311"
