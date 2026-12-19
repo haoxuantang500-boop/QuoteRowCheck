@@ -36,7 +36,7 @@ function value(r:Line|undefined,f:Field|'calculation',data:Bundle){
   if(f==='price')return amount(r.parsed.price,data.report,false,false,true)
   return r.values[f] || '—'
 }
-function ComparisonRow({pair,before,after,open}:{pair:Pair,before:Bundle,after:Bundle,open:Props['open']}){
+export function ComparisonRow({pair,before,after,open}:{pair:Pair,before:Bundle,after:Bundle,open:Props['open']}){
   const old=pair.before.map(i=>before.report.rows[i])
   const updated=pair.after.map(i=>after.report.rows[i])
   const a=old[0],b=updated[0]

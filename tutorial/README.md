@@ -1,4 +1,6 @@
-# Your first 20 minutes with QuoteRowCheck
+# Learn the arithmetic in 20 minutes
+
+This small exercise is separate from the application. Use the [full project guide](../START_HERE.md) for the live workspace.
 
 **Goal** — Explain how a subtotal can add up even when one line is wrong. Then show the same result in your browser and in Python.
 
@@ -10,7 +12,7 @@ Open [the example](index.html) in a browser. Select **Try $90.00**. The line tot
 
 ## 2. Run your first check
 
-On a Mac, open Terminal. Type `cd` and a space, drag the QuoteRowCheck folder into Terminal and press Return. Run each command on its own line.
+On a Mac, open Terminal. Type `cd` and a space, drag the tutorial folder into Terminal and press Return. Run each command on its own line.
 
 ```sh
 python3 check.py
@@ -44,4 +46,4 @@ Read `check_row` in `check.py`. Add one test to `test_check.py` for an underquot
 - **First customer interview.** Show the example to a buyer or a developer who imports quotes. Ask which discrepancy they last checked by hand, what evidence they needed and which currency and number formats they encounter. Request no confidential documents.
 - **First international feature.** Use the answers to choose one additional number format. Add a failing test before changing the parser. Require an explicit format when a number like `1,234` has more than one interpretation.
 
-For the optional PDF reader, follow [the setup guide](README.md#optional-pdf-reader).
+For the optional PDF reader, use the Python environment from [the setup guide](../START_HERE.md).

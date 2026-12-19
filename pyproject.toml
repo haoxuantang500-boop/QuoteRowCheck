@@ -30,7 +30,7 @@ quoterowcheck = "quoterowcheck.cli:main"
 [tool.hatch.build.targets.wheel]
 packages = ["quoterowcheck"]
 [tool.hatch.build.targets.sdist]
-include = ["/quoterowcheck", "/check.py", "/tests", "/frontend/src", "/frontend/index.html", "/frontend/package.json", "/frontend/pnpm-lock.yaml", "/frontend/tsconfig.json", "/frontend/vite.config.ts", "/examples", "/README.md", "/LICENSE", "/NOTICE.md"]
+include = ["/quoterowcheck", "/scripts", "/tutorial", "/Start.cmd", "/Start.command", "/START_HERE.md", "/frontend/demo.config.ts", "/frontend/public", "/tests", "/frontend/src", "/frontend/index.html", "/frontend/package.json", "/frontend/pnpm-lock.yaml", "/frontend/tsconfig.json", "/frontend/vite.config.ts", "/README.md", "/LICENSE", "/NOTICE.md"]
 [tool.ruff]
 line-length = 104
 target-version = "py311"

@@ -122,7 +122,7 @@ export function SourcePanel({data,active,select}:{data:Bundle,active:number,sele
   </section>
 }
 
-function LineDetail({data,row,edit,next}:{data:Bundle,row:Line,edit:()=>void,next:()=>void}){
+function LineDetail({data,row,edit,next}:{data:Bundle,row:Line,edit?:()=>void,next:()=>void}){
   const {report,review}=data
   const raw=review.source.rows[row.index]
   const v=row.values, p=row.parsed
@@ -131,7 +131,7 @@ function LineDetail({data,row,edit,next}:{data:Bundle,row:Line,edit:()=>void,nex
   return <footer className={'line-detail '+row.status} aria-label="Selected line">
     <div className="detail-heading">
       <div className="selected-title"><strong>{v.item||'Missing item'}</strong><StatusMark full status={row.status}/></div>
-      <button className="text-btn" onClick={edit}><PencilLine/>Edit line</button>
+      {edit && <button className="text-btn" onClick={edit}><PencilLine/>Edit line</button>}
     </div>
     <div className="formula" aria-live="polite">
       {row.expected!==null?
@@ -152,7 +152,7 @@ function LineDetail({data,row,edit,next}:{data:Bundle,row:Line,edit:()=>void,nex
   </footer>
 }
 
-export function LinePanel({data,active,select,edit}:{edit:()=>void}&PanelProps){
+export function LinePanel({data,active,select,edit}:{edit?:()=>void}&PanelProps){
   const {report,review}=data
   const {summary:s,rows}=report
   const [filter,setFilter]=useState<'all'|'flagged'|'edited'|'excluded'>('all')
