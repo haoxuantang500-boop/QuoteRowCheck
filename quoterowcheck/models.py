@@ -56,6 +56,13 @@ class Source(Model):
     def valid_pages(self):
         if any(r.page > self.pages for r in self.rows):
             raise ValueError("Page reference outside the source.")
+        for row in self.rows:
+            if len(row.cells) > len(self.headers):
+                raise ValueError("Some source cells have no column.")
+            if row.bbox and (row.bbox[2] <= row.bbox[0] or row.bbox[3] <= row.bbox[1]):
+                raise ValueError("A source region is empty or reversed.")
+            if any(i >= len(row.cells) for i in row.numeric_columns):
+                raise ValueError("A numeric column refers to a missing source cell.")
         return self
 
 

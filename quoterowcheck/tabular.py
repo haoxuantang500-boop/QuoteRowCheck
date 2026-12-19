@@ -7,7 +7,7 @@ import zipfile
 from decimal import Decimal
 from pathlib import Path
 
-from .fields import clean, label_kind, score_header
+from .fields import clean, label_kind, map_columns, score_header
 from .models import MAX_COLS, MAX_ROWS, InputError, RawRow, Source
 from .numbers import TOKENS, currency_codes
 
@@ -66,6 +66,11 @@ class Table:
         if len(cells) > MAX_COLS or max(map(len, cells), default=0) > 1500:
             raise InputError("A row is too wide. Limit it to 60 fields of 1,500 characters each.")
         if score_header(cells) >= 3 and not any(human_money(c) for c in cells):
+            if map_columns(cells) != map_columns(self.headers):
+                raise InputError(
+                    "The column order changes within this file. Split the tables and check each one."
+                )
+            self.hint(" ".join(cells))
             return
         nonempty = [c for c in cells if c]
         if len(nonempty) >= 2:
