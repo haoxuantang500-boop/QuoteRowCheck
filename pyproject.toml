@@ -24,7 +24,7 @@ dependencies = [
 
 [project.optional-dependencies]
 ocr = ["rapidocr-onnxruntime==1.4.4","onnxruntime>=1.22,<2"]
-test = ["pytest>=8,<10", "pytest-cov>=6,<8", "httpx>=0.28,<1", "reportlab>=4.3,<6", "ruff>=0.15,<0.20"]
+test = ["pytest>=8,<10", "pytest-cov>=6,<8", "httpx2>=2,<3", "reportlab>=4.3,<6", "ruff>=0.15,<0.20"]
 [project.scripts]
 quoterowcheck = "quoterowcheck.cli:main"
 [tool.hatch.build.targets.wheel]
