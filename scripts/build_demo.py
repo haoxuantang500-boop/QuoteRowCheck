@@ -47,6 +47,11 @@ def build():
         },
         separators=(",", ":"),
     ).replace("<", r"\u003c")
+    licenses = (
+        (ROOT / "LICENSE").read_text()
+        + "\n"
+        + (ROOT / "frontend" / "public" / "THIRD-PARTY.txt").read_text()
+    )
     html = (
         """<!doctype html>
 <html lang="en"><head>
@@ -66,6 +71,12 @@ def build():
         + js.replace("</script>", r"<\/script>")
         + """</script>
 </body></html>"""
+    )
+    html = html.replace(
+        "</body>",
+        '<script type="text/plain" id="licenses">'
+        + licenses.replace("<", r"\u003c")
+        + "</script></body>",
     )
     path = ROOT / "index.html"
     path.write_text(html)

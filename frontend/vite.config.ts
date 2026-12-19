@@ -4,10 +4,10 @@ export default defineConfig({
   build: {
     outDir: '../quoterowcheck/static',
     emptyOutDir: true,
-    assetsInlineLimit: 0
+    assetsInlineLimit: 0,
   },
   server: {
     host: '127.0.0.1',
-    proxy: { '/api': 'http://127.0.0.1:8765' }
-  }
+    proxy: { '/api': 'http://127.0.0.1:8765' },
+  },
 })

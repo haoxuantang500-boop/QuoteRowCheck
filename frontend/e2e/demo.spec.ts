@@ -1,37 +1,44 @@
-import {expect,test} from '@playwright/test'
-import {readFile} from 'node:fs/promises'
+import { expect, test } from '@playwright/test'
+import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 
-test('portable demo runs offline with all three cases and embedded downloads',async({page,context})=>{
-  const external:string[]=[]
-  page.on('request',r=>{if(/^https?:/.test(r.url()))external.push(r.url())})
+test('portable demo runs offline with all three cases and embedded downloads', async ({ page, context }) => {
+  const external: string[] = []
+  page.on('request', (r) => {
+    if (/^https?:/.test(r.url())) external.push(r.url())
+  })
   await context.setOffline(true)
-  const html=await readFile(path.resolve('..','index.html'),'utf8')
+  const html = await readFile(path.resolve('..', 'index.html'), 'utf8')
   await page.setContent(html)
   await expect(page.locator('.line-detail')).toContainText('Oak worktop')
-  await page.getByRole('button',{name:'Next flag'}).click()
+  await page.getByRole('button', { name: 'Next flag' }).click()
   await expect(page.locator('.line-detail')).toContainText('Birch shelving')
-  await page.getByRole('button',{name:/PDF vs OCR/}).click()
+  await page.getByRole('button', { name: /PDF vs OCR/ }).click()
   await expect(page.locator('.case-summary')).toContainText('3 / £375.00')
   await expect(page.locator('.case-summary')).toContainText('2 / £250.00')
-  const pdf=page.waitForEvent('download')
-  await page.getByRole('link',{name:'Sample PDF'}).click()
-  expect((await readFile(await (await pdf).path())).subarray(0,4).toString()).toBe('%PDF')
-  const book=page.waitForEvent('download')
-  await page.getByRole('link',{name:'Excel report'}).click()
-  expect((await readFile(await (await book).path())).subarray(0,2).toString()).toBe('PK')
-  await page.getByRole('button',{name:/Revision/}).click()
+  const pdf = page.waitForEvent('download')
+  await page.getByRole('link', { name: 'Sample PDF' }).click()
+  expect((await readFile(await (await pdf).path())).subarray(0, 4).toString()).toBe('%PDF')
+  const book = page.waitForEvent('download')
+  await page.getByRole('link', { name: 'Excel report' }).click()
+  expect((await readFile(await (await book).path())).subarray(0, 2).toString()).toBe('PK')
+  await page.getByRole('button', { name: /Revision/ }).click()
   await expect(page.locator('.diff-table tbody tr')).toHaveCount(5)
-  await page.getByRole('button',{name:'Show all items'}).click()
+  await page.getByRole('button', { name: 'Show all items' }).click()
   await expect(page.locator('.diff-table tbody tr')).toHaveCount(13)
-  await page.locator('.diff-table tbody tr').filter({hasText:'Matte varnish'}).locator('.version-cell').last().click()
+  await page
+    .locator('.diff-table tbody tr')
+    .filter({ hasText: 'Matte varnish' })
+    .locator('.version-cell')
+    .last()
+    .click()
   await expect(page.locator('.line-detail')).toContainText('PW-109')
-  await page.getByRole('button',{name:'Back to changes'}).click()
-  await page.getByRole('button',{name:'Run locally'}).click()
+  await page.getByRole('button', { name: 'Back to changes' }).click()
+  await page.getByRole('button', { name: 'Run locally' }).click()
   await expect(page.getByRole('dialog')).toContainText('Start.command')
   await page.keyboard.press('Escape')
-  await page.setViewportSize({width:360,height:800})
-  await page.getByRole('button',{name:/Line arithmetic/}).click()
-  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true)
+  await page.setViewportSize({ width: 360, height: 800 })
+  await page.getByRole('button', { name: /Line arithmetic/ }).click()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   expect(external).toEqual([])
 })
