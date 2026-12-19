@@ -4,7 +4,7 @@ from collections import Counter
 from decimal import ROUND_HALF_UP, Decimal, localcontext
 
 from .evidence import verify
-from .fields import LABELS, normalize
+from .fields import LABELS, header, normalize
 from .models import COLUMNS, PRECISION, REQUIRED, Edit, Review
 from .numbers import DOLLAR_CODES, TOKENS, currency_codes, infer_style, parse
 
@@ -98,6 +98,7 @@ def calculate(row, values, edit, style, currency, rate, repeats, typed):
     gross = parsed["qty"] * parsed["price"] if None not in (parsed["qty"], parsed["price"]) else None
     discount = values.get("discount", "").strip()
     rebate = Decimal(0)
+    applied_discount = None
     if discount:
         percent = discount.endswith("%") or rate
         try:
@@ -106,6 +107,7 @@ def calculate(row, values, edit, style, currency, rate, repeats, typed):
             )
             if percent and value > 100:
                 raise ValueError("must be between 0% and 100%")
+            applied_discount = number(value) + ("%" if percent else "")
             if gross is not None:
                 rebate = gross * value / 100 if percent else value
                 if rebate > gross:
@@ -129,6 +131,7 @@ def calculate(row, values, edit, style, currency, rate, repeats, typed):
         issues=issues,
         expected=number(expected),
         gap=number(gap),
+        applied_discount=applied_discount,
         parsed={k: number(v) for k, v in parsed.items()},
     )
 
@@ -157,7 +160,7 @@ def _evaluate(review):
         for k in ("price", "amount", "qty", "discount")
         if k not in numeric and not edit.excluded
     ]
-    if source.kind != "xlsx":
+    if not source.numeric_subtotal:
         style_inputs.append(source.subtotal)
     currency, style, conflict, warnings = document_options(review, active, style_inputs)
     evidence = verify(review, originals, style)
@@ -173,6 +176,12 @@ def _evaluate(review):
     if "discount" in mapping:
         label = source.headers[mapping["discount"]].lower()
         rate = any(k in label for k in ("%", "percent", "pct", "rate"))
+    header_counts = Counter(header(label) for label in source.headers)
+    for key in REQUIRED:
+        if header_counts[key] > 1:
+            warnings.append(
+                f"Several columns could represent {LABELS[key].lower()}. Confirm the mapping in Settings."
+            )
     if missing:
         warnings.append("Map the required fields before checking this file.")
     if not active:
@@ -223,9 +232,9 @@ def _evaluate(review):
     subtotal = gap_to_print = None
     if source.subtotal and not conflict:
         try:
-            subtotal = parse(source.subtotal, style, places)
+            subtotal = parse(source.subtotal, "dot" if source.numeric_subtotal else style, places)
             if complete:
-                gap_to_print = sums["quoted"] - subtotal
+                gap_to_print = as_money(sums["quoted"] - subtotal, places)
                 if gap_to_print:
                     warnings.append(
                         "The sum of included amounts differs from the printed subtotal. Check for missing lines or edits."

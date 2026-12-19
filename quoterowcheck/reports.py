@@ -60,6 +60,7 @@ def flat_rows(review, report):
         "OCR score",
         *("Original " + LABELS[f].lower() for f in FIELDS),
         "File warnings",
+        "Applied discount",
         "Cross-check",
         "OCR differences",
         *("OCR " + LABELS[f].lower() for f in FIELDS),
@@ -84,6 +85,7 @@ def flat_rows(review, report):
             witness.get("confidence") if witness else review.source.rows[i].confidence,
             *(row["original"].get(f, "") for f in FIELDS),
             " ".join(report["warnings"]),
+            row["applied_discount"],
             witness.get("status", ""),
             ", ".join(witness.get("changed", [])),
             *(witness.get("values", {}).get(f, "") for f in FIELDS),
@@ -107,7 +109,12 @@ def comparison_csv(before, after, by="auto"):
             *[
                 f"{prefix} {label}"
                 for prefix in ("Original", "Revised")
-                for label in ["references", *(LABELS[k].lower() for k in FIELDS), "review status"]
+                for label in [
+                    "references",
+                    *(LABELS[k].lower() for k in FIELDS),
+                    "applied discount",
+                    "review status",
+                ]
             ],
             "Original warnings",
             "Revised warnings",
@@ -119,6 +126,7 @@ def comparison_csv(before, after, by="auto"):
         return [
             " | ".join(f"p{r['page']} line {r['line']}" for r in group),
             *(" | ".join(r["values"].get(f, "") for r in group) for f in FIELDS),
+            " | ".join(r["applied_discount"] or "" for r in group),
             " | ".join(STATUS[r["status"]] for r in group),
         ]
 
@@ -402,7 +410,7 @@ def workbook(review, report):
         main.write_string(n, 1, STATUS[row["status"]], statuses[row["status"]])
         for col, data in [
             (2, v.get("item", "")),
-            (8, v.get("discount", "")),
+            (8, row["applied_discount"] or v.get("discount", "")),
             (9, v.get("sku", "")),
             (10, v.get("unit", "")),
             (12, findings),

@@ -77,7 +77,8 @@ class Table:
             kind = label_kind(" ".join(nonempty[:-1]))
             if kind and human_money(nonempty[-1]):
                 self.hint(" ".join(nonempty[:-1]))
-                self.add_footer(kind, nonempty[-1])
+                last = max(i for i, value in enumerate(cells) if value)
+                self.add_footer(kind, nonempty[-1], last in (numeric or []))
                 return
         if len(cells) != len(self.headers):
             flags.append("Column count differs from the header. Verify the alignment.")
@@ -97,21 +98,23 @@ class Table:
             )
         )
 
-    def add_footer(self, kind, value):
+    def add_footer(self, kind, value, numeric=False):
         if kind == "adjustment":
             self.adjustments = True
             self.warn(
                 "Additional charges, tax or discounts outside the line table are not included in the calculation."
             )
         elif kind != "carry":
-            self.footer.append((kind, value))
+            self.footer.append((kind, value, numeric))
             self.hint(value)
 
     def build(self):
         if not self.headers or not self.rows:
             raise InputError("No item rows found. Try a CSV with a header and at least one item.")
-        subs = [v for k, v in self.footer if k == "subtotal"]
-        totals = subs or ([] if self.adjustments else [v for k, v in self.footer if k == "total"])
+        subs = [(v, n) for k, v, n in self.footer if k == "subtotal"]
+        totals = subs or (
+            [] if self.adjustments else [(v, n) for k, v, n in self.footer if k == "total"]
+        )
         if len(totals) > 1:
             self.warn("Multiple subtotals found. Only the sum of extracted lines is shown.")
         return Source(
@@ -120,7 +123,8 @@ class Table:
             method=self.method,
             headers=self.headers,
             rows=self.rows,
-            subtotal=totals[0] if len(totals) == 1 else "",
+            subtotal=totals[0][0] if len(totals) == 1 else "",
+            numeric_subtotal=len(totals) == 1 and totals[0][1],
             hints=sorted(self.hints),
             warnings=self.warnings,
             pages=self.pages,

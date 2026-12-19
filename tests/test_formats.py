@@ -85,3 +85,18 @@ def test_currency_precision_and_yen():
     review.settings = Settings(currency="JPY")
     assert evaluate(review)["summary"]["calculated"] == "30"
     assert parse("JP¥500", "auto") == Decimal("500")
+
+
+@pytest.mark.parametrize("subtotal", [24.5, "24,50"])
+def test_excel_subtotal_keeps_its_storage_type_when_decimals_use_commas(subtotal):
+    book = Workbook()
+    sheet = book.active
+    sheet.append(["Item", "Qty", "Unit Price", "Amount (EUR)"])
+    sheet.append(["Case", 2, 12.25, 24.50])
+    sheet.append(["Subtotal", None, None, subtotal])
+    buf = io.BytesIO()
+    book.save(buf)
+    q, _ = read_document(buf.getvalue(), "parts.xlsx", settings=Settings(number_style="comma"))
+    result = evaluate(q)
+    assert result["summary"]["printed_gap"] == "0.00"
+    assert not result["warnings"]

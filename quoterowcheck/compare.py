@@ -14,6 +14,14 @@ def match_key(text):
     return re.sub(r"\s+", " ", clean)
 
 
+def discount_key(row):
+    """A 5% rate and a 5-unit reduction can agree at one price but differ at the next."""
+    value = row["applied_discount"]
+    if value is None:
+        return "raw", row["values"].get("discount", "").strip()
+    return ("rate" if value.endswith("%") else "fixed", Decimal(value.removesuffix("%")))
+
+
 def compare(before: Review, after: Review, by="auto"):
     left, right = evaluate(before), evaluate(after)
     if left["missing"] or right["missing"]:
@@ -47,6 +55,10 @@ def compare(before: Review, after: Review, by="auto"):
         else:
             old, new = a[0], b[0]
             for field in ("sku", "item", "unit", "qty", "price", "discount", "amount", "currency"):
+                if field == "discount":
+                    if discount_key(old) != discount_key(new):
+                        changed.append(field)
+                    continue
                 x = old["parsed"].get(field)
                 y = new["parsed"].get(field)
                 if x is not None and y is not None:

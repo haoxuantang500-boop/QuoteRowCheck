@@ -1,5 +1,6 @@
 """Boundaries where a plausible looking amount should stay unconfirmed."""
 
+import csv
 import io
 import json
 import zipfile
@@ -14,7 +15,7 @@ from quoterowcheck.compare import compare
 from quoterowcheck.engine import evaluate
 from quoterowcheck.ingest import read_document
 from quoterowcheck.models import Edit, InputError, Review, Settings
-from quoterowcheck.reports import export, restore
+from quoterowcheck.reports import comparison_csv, export, restore
 
 SAMPLES = Path(__file__).parents[1] / "quoterowcheck" / "samples"
 
@@ -157,3 +158,36 @@ def test_cli_options_and_report_types(tmp_path, capsys):
     assert json.loads(capsys.readouterr().out)["comparison"]["total_change"] == "-5.00"
     assert main(["compare", file, revision, "-o", str(tmp_path / "unsupported.xlsx")]) == 2
     assert main(["check", str(SAMPLES / "scan.png"), "--ocr", "never"]) == 2
+
+
+def test_different_headers_for_the_same_role_get_a_prompt():
+    result = evaluate(doc("Description,Qty,Rate,Amount,Total\nWire,2,10,20,22"))
+    assert result["needs_review"]
+    assert any("Several columns" in w for w in result["warnings"])
+
+
+def test_percentage_header_keeps_its_meaning_in_reports():
+    q = doc("Item,Qty,Unit price,Discount %,Amount\nPanel,1,200,5,190")
+    result = evaluate(q)
+    assert result["rows"][0]["applied_discount"] == "5%"
+    book = load_workbook(io.BytesIO(export(q, "xlsx")))
+    assert book["Review"]["I9"].value == "5%"
+    assert book["Source"]["G5"].value == "5"
+
+
+def test_discount_change_is_visible_even_when_the_amount_stays_the_same():
+    rate = doc("Item,Qty,Unit price,Discount %,Amount\nPanel,1,100,5,95")
+    fixed = doc("Item,Qty,Unit price,Discount,Amount\nPanel,1,100,5,95")
+    result = compare(rate, fixed)
+    assert result["rows"][0]["changed"] == ["discount"]
+    assert result["total_change"] == "0.00"
+    record = next(csv.DictReader(io.StringIO(comparison_csv(rate, fixed).decode("utf-8-sig"))))
+    assert record["Original applied discount"] == "5%"
+    assert record["Revised applied discount"] == "5"
+    assert record["Original discount"] == record["Revised discount"] == "5"
+
+
+def test_equivalent_percentage_discounts_match_across_labels():
+    rate = doc("Item,Qty,Unit price,Discount %,Amount\nPanel,2,100,5,190")
+    explicit = doc("Item,Qty,Unit price,Discount,Amount\nPanel,2,100,5.0%,190")
+    assert compare(rate, explicit)["counts"]["unchanged"] == 1

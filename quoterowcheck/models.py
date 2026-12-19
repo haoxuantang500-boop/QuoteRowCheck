@@ -47,6 +47,7 @@ class Source(Model):
     headers: list[Cell] = Field(min_length=1, max_length=MAX_COLS)
     rows: list[RawRow] = Field(min_length=1, max_length=MAX_ROWS)
     subtotal: Cell = ""
+    numeric_subtotal: bool = False
     hints: list[Cell] = Field(default_factory=list, max_length=100)
     warnings: list[Cell] = Field(default_factory=list, max_length=100)
     sheets: list[Cell] = Field(default_factory=list, max_length=128)
