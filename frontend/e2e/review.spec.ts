@@ -199,6 +199,7 @@ test('cross-check finds a conflicting searchable layer and keeps the original', 
   await btn(page, 'Inspect line 2').click()
   await expect(page.locator('.line-detail')).toContainText('OCR differs')
   await btn(page, 'Edit line').click()
+  await expect(btn(page, 'Save review')).toBeInViewport({ ratio: 0.98 })
   await btn(page, 'Copy quantity').click()
   await btn(page, 'Copy amount').click()
   await expect(input(page, 'Amount')).toHaveValue('250.00')
@@ -281,4 +282,15 @@ test('compare rate and fixed discounts even when a line totals the same', async 
   await expect(delta).toContainText('5%')
   await expect(delta).toContainText('$5.00')
   await expect(page.locator('.delta-col').last()).toContainText('$0.00')
+})
+
+test('edit actions remain accessible on a short phone screen', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 })
+  await btn(page, 'Edit line').click()
+  await expect(btn(page, 'Save review')).toBeInViewport({ ratio: 0.98 })
+  await input(page, 'Review note').fill('Review the original quantity.')
+  await page.getByLabel(/checked the extraction/).check()
+  await expect(btn(page, 'Save review')).toBeInViewport({ ratio: 0.98 })
+  await btn(page, 'Save review').click()
+  await expect(page.locator('.line-detail')).toContainText('Review the original quantity.')
 })

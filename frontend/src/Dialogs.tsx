@@ -412,6 +412,7 @@ export function EditDialog({
       wide
     >
       <div className="edit-top">
+        <b>Last check</b>
         <StatusMark status={row.status} full />
         <span>
           Calculated <strong>{amount(row.expected, data.report)}</strong>

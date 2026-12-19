@@ -327,6 +327,27 @@ textarea {
   border-top: 1px solid var(--line);
   flex-wrap: wrap;
 }
+dialog:has(form) {
+  scroll-padding-bottom: 96px;
+}
+.dialog-fields form .modal-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  padding-block: 14px 17px;
+  background: white;
+  margin-bottom: -17px;
+}
+@media (max-width: 365px) {
+  dialog:has(form) {
+    scroll-padding-bottom: 132px;
+  }
+}
+@media (max-height: 400px) {
+  .dialog-fields form .modal-actions {
+    position: static;
+  }
+}
 .modal-actions .push {
   margin-right: auto;
   padding-left: 0;
