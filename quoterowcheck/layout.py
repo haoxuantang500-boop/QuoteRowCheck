@@ -102,6 +102,18 @@ def footer_line(group):
     return None
 
 
+def page_marker(text, data, mapping, top):
+    """Page labels often contain a document ID, a slash and a page number."""
+    compact = re.sub(r"\s+", "", text.lower())
+    if re.fullmatch(r"continued(?:on|to)?(?:the)?nextpage[.>]*", compact):
+        return True
+    if top < 0.84 or any(
+        human_money(data[mapping[field]]) for field in ("qty", "price") if field in mapping
+    ):
+        return False
+    return bool(re.search(r"(?:page\d+(?:of\d+)?|[/|]\d{1,3})$", compact))
+
+
 def attach_loose_rows(table, groups, page_no, width, height, ocr=False):
     """Fallback for borderless text tables. Header centers anchor the numeric columns."""
     possible = []
@@ -158,6 +170,8 @@ def attach_loose_rows(table, groups, page_no, width, height, ocr=False):
                 ix = 0
             cells[ix].append(w)
         data = [joined(c) for c in cells]
+        if page_marker(text, data, mapping, min(w.y for w in group) / height):
+            continue
         populated = sum(bool(value) for value in data)
         if (
             populated == 1
@@ -189,6 +203,9 @@ def attach_loose_rows(table, groups, page_no, width, height, ocr=False):
         confidence = min((w.confidence for w in group if w.confidence is not None), default=None)
         rect = bounds(group, width, height)
         flags = []
+        for field, name in [("unit", "unit"), ("sku", "item code")]:
+            if ocr and field in mapping and not data[mapping[field]]:
+                flags.append(f"Check the blank {name} against the source.")
         if not ocr and any(
             not data[i] for key, i in mapping.items() if key in ("price", "amount", "qty")
         ):
