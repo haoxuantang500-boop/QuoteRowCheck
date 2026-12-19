@@ -31,6 +31,7 @@ TOKENS = re.compile(
     + r")(?![A-Za-z])",
     re.I,
 )
+DOLLAR_CODES = {"USD", "AUD", "CAD", "NZD", "HKD", "SGD", "TWD", "MXN"}
 SIMPLE = re.compile(r"^(?:[0-9]+|[0-9]{1,3}(?:[ '][0-9]{3})+)$")
 
 
@@ -70,8 +71,15 @@ def parse(text: str, style: str, digits: int = 6, money: bool = True) -> Decimal
     if len(text) > 70:
         raise ValueError("is too long")
     raw = text.strip().replace("\u2212", "-").replace("\u2019", "'")
-    if len(TOKENS.findall(raw)) > 1 or (money and re.search(r"\d(?:\s*[$€¥£￥]|[A-Za-z]+)\s*\d", raw)):
-        raise ValueError("has an unexpected currency marker")
+    if money:
+        digits_in_number = list(re.finditer(r"[0-9]", raw))
+        markers = TOKENS.findall(raw)
+        bare = re.findall(r"[$¥￥]", TOKENS.sub("", raw))
+        middle = (
+            raw[digits_in_number[0].start() : digits_in_number[-1].end()] if digits_in_number else ""
+        )
+        if len(markers) > 1 or len(bare) > 1 or TOKENS.search(middle) or re.search(r"[$¥￥]", middle):
+            raise ValueError("has an unexpected currency marker")
     value = unmark(raw) if money else raw
     if not value or value.startswith(("-", "(")):
         raise ValueError("needs a nonnegative value")

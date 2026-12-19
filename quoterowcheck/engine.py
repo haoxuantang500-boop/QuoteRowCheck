@@ -6,7 +6,7 @@ from decimal import ROUND_HALF_UP, Decimal, localcontext
 from .evidence import verify
 from .fields import LABELS, normalize
 from .models import COLUMNS, PRECISION, REQUIRED, Edit, Review
-from .numbers import currency_codes, infer_style, parse
+from .numbers import DOLLAR_CODES, TOKENS, currency_codes, infer_style, parse
 
 
 def extract_values(row, mapping):
@@ -23,10 +23,14 @@ def as_money(value, places):
     return value.quantize(Decimal(1).scaleb(-places), rounding=ROUND_HALF_UP)
 
 
-def document_options(review, records):
+def document_options(review, records, style_inputs):
     warnings = list(review.source.warnings)
     choices = review.settings
-    fields = [value.get(field, "") for value in records for field in ("price", "amount", "currency")]
+    fields = [
+        value.get(field, "")
+        for value in records
+        for field in ("price", "amount", "currency", "discount")
+    ]
     fields.append(review.source.subtotal)
     codes = set()
     for token in review.source.hints + fields:
@@ -39,15 +43,23 @@ def document_options(review, records):
         )
     if codes and requested == "AUTO" and len(codes) > 1:
         selected = "USD" if "USD" in codes else sorted(codes)[0]
-    ambiguous_currency = any("¥" in f or "￥" in f for f in fields) and selected not in ("CNY", "JPY")
-    inconsistent = any(c != selected for c in codes) or ambiguous_currency
+    symbols = {
+        ch for text in review.source.hints + fields for ch in TOKENS.sub("", text) if ch in "¥￥$"
+    }
+    inconsistent = (
+        any(c != selected for c in codes)
+        or bool(symbols.intersection({"¥", "￥"}))
+        and selected not in ("CNY", "JPY")
+        or "$" in symbols
+        and selected not in DOLLAR_CODES
+    )
     if inconsistent:
         warnings.append(
             "The currency markers conflict. Totals are withheld. Check your currency setting or split the quote."
         )
     style = choices.number_style
     if style == "auto":
-        style = infer_style(fields)
+        style = infer_style(style_inputs)
         if style == "mixed":
             warnings.append(
                 "Number formats conflict. Check the separators in the source and choose a number format."
@@ -55,7 +67,7 @@ def document_options(review, records):
     return selected, style, inconsistent, warnings
 
 
-def calculate(row, values, edit, style, currency, rate, repeats):
+def calculate(row, values, edit, style, currency, rate, repeats, typed):
     issues = []
     if not values.get("item", "").strip():
         issues.append("Item is missing.")
@@ -70,7 +82,10 @@ def calculate(row, values, edit, style, currency, rate, repeats):
         text = values.get(k, "").strip()
         try:
             parsed[k] = parse(
-                text, style, PRECISION.get(currency, 2) if k == "amount" else 6, k != "qty"
+                text,
+                "dot" if k in typed else style,
+                PRECISION.get(currency, 2) if k == "amount" else 6,
+                k != "qty",
             )
             if k == "qty" and parsed[k] <= 0:
                 raise ValueError("must be greater than zero")
@@ -86,7 +101,9 @@ def calculate(row, values, edit, style, currency, rate, repeats):
     if discount:
         percent = discount.endswith("%") or rate
         try:
-            value = parse(discount.removesuffix("%"), style, 6, not percent)
+            value = parse(
+                discount.removesuffix("%"), "dot" if "discount" in typed else style, 6, not percent
+            )
             if percent and value > 100:
                 raise ValueError("must be between 0% and 100%")
             if gross is not None:
@@ -130,13 +147,25 @@ def _evaluate(review):
     edits = [review.edits.get(i, Edit()) for i in range(len(originals))]
     records = [dict(raw, **edit.values) for raw, edit in zip(originals, edits, strict=True)]
     active = [r for r, edit in zip(records, edits, strict=True) if not edit.excluded]
-    currency, style, conflict, warnings = document_options(review, active)
+    typed = [
+        {k for k, col in mapping.items() if col in row.numeric_columns and k not in edit.values}
+        for row, edit in zip(source.rows, edits, strict=True)
+    ]
+    style_inputs = [
+        item.get(k, "")
+        for item, numeric, edit in zip(records, typed, edits, strict=True)
+        for k in ("price", "amount", "qty", "discount")
+        if k not in numeric and not edit.excluded
+    ]
+    if source.kind != "xlsx":
+        style_inputs.append(source.subtotal)
+    currency, style, conflict, warnings = document_options(review, active, style_inputs)
     evidence = verify(review, originals, style)
     if evidence:
         warnings = [w for w in warnings if "combines searchable text with a large image" not in w]
         warnings.extend(evidence["warnings"])
         warnings.append(
-            "OCR is a second reading, not proof of correctness. Check both results against the page."
+            "Both readers can miss the same detail. Check the page before acting on a result."
         )
     places = PRECISION.get(currency, 2)
     repeats = Counter(r.get("sku", "").casefold() for r in active)
@@ -158,7 +187,7 @@ def _evaluate(review):
     for i, (row, original, values, edit) in enumerate(
         zip(source.rows, originals, records, edits, strict=True)
     ):
-        calc = calculate(row, values, edit, style, currency, rate, repeats)
+        calc = calculate(row, values, edit, style, currency, rate, repeats, typed[i])
         if evidence and evidence["rows"][i]["message"] and not edit.verified:
             calc["issues"].append(evidence["rows"][i]["message"])
             if calc["status"] == "match":

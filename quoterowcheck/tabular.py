@@ -9,7 +9,7 @@ from pathlib import Path
 
 from .fields import clean, label_kind, score_header
 from .models import MAX_COLS, MAX_ROWS, InputError, RawRow, Source
-from .numbers import currency_codes
+from .numbers import TOKENS, currency_codes
 
 
 def human_money(text):
@@ -17,9 +17,14 @@ def human_money(text):
 
 
 def collect_hints(text):
+    # OCR occasionally joins a recognized label to its code, e.g. CurrencyEUR.
+    text = re.sub(r"(?i)\b(currency|ccy|subtotal|total)([a-z]{3})\b", r"\1 \2", text)
     result = set(currency_codes(text))
-    if "¥" in text and not result:
+    unmarked = TOKENS.sub("", text)
+    if "¥" in unmarked or "￥" in unmarked:
         result.add("¥")
+    if "$" in unmarked:
+        result.add("$")
     return sorted(result)
 
 
@@ -53,7 +58,7 @@ class Table:
             self.headers = labels
         self.hint(" ".join(labels))
 
-    def add(self, cells, page=1, line=1, bbox=None, confidence=None, flags=None):
+    def add(self, cells, page=1, line=1, bbox=None, confidence=None, flags=None, numeric=None):
         flags = list(flags or [])
         if not any(cells):
             return
@@ -66,6 +71,7 @@ class Table:
         if len(nonempty) >= 2:
             kind = label_kind(" ".join(nonempty[:-1]))
             if kind and human_money(nonempty[-1]):
+                self.hint(" ".join(nonempty[:-1]))
                 self.add_footer(kind, nonempty[-1])
                 return
         if len(cells) != len(self.headers):
@@ -75,7 +81,15 @@ class Table:
         if len(cells) > len(self.headers):
             self.headers += [""] * (len(cells) - len(self.headers))
         self.rows.append(
-            RawRow(cells=cells, page=page, line=line, bbox=bbox, confidence=confidence, flags=flags)
+            RawRow(
+                cells=cells,
+                page=page,
+                line=line,
+                bbox=bbox,
+                confidence=confidence,
+                flags=flags,
+                numeric_columns=numeric or [],
+            )
         )
 
     def add_footer(self, kind, value):
@@ -140,7 +154,7 @@ def read_csv(data):
         reader = csv.reader(io.StringIO(text, newline=""), delimiter=sep, strict=True)
         for cells in reader:
             if any(c.strip() for c in cells):
-                yield reader.line_num, cells, []
+                yield reader.line_num, cells, [], []
     except csv.Error as exc:
         raise InputError("A CSV field is too long or has unmatched quotes.") from exc
 
@@ -164,7 +178,17 @@ def inspect_workbook(data, table, requested):
         if requested and requested not in visible:
             raise InputError("Choose a visible sheet in this workbook.")
         table.sheets = visible
+        # Prefer a sheet with a recognizable header over a cover or instructions page.
         table.sheet = requested or visible[0]
+        if not requested and len(visible) > 1:
+            for title in visible:
+                probe = book[title]
+                if (probe.max_column or 0) > MAX_COLS or (probe.max_row or 0) > 10000:
+                    continue
+                rows = probe.iter_rows(max_row=30, max_col=MAX_COLS, values_only=True)
+                if any(score_header([str(x or "") for x in row]) >= 3 for row in rows):
+                    table.sheet = title
+                    break
         ws = book[table.sheet]
         if (ws.max_row or 0) > 10000 or (ws.max_column or 0) > MAX_COLS:
             raise InputError("Too many cells. Save the quote area separately and retry.")
@@ -178,6 +202,7 @@ def inspect_workbook(data, table, requested):
                 raise InputError("The selected sheet has too many rows.")
             values = []
             flags = []
+            numeric = []
             for cell in row:
                 value = cell.value
                 if cell.data_type in ("f", "e"):
@@ -192,7 +217,12 @@ def inspect_workbook(data, table, requested):
                 elif value is None:
                     value = ""
                 elif isinstance(value, (int, float)) and not isinstance(value, bool):
-                    if "%" in (cell.number_format or ""):
+                    numeric.append(len(values))
+                    fmt = cell.number_format or ""
+                    if fmt and fmt != "General":
+                        # Strip the Excel locale prefix from formats such as [$€-407].
+                        table.hint(re.sub(r"\[\$([^\]-]*)-[A-Fa-f0-9]+\]", r"\1", fmt))
+                    if "%" in fmt:
                         value = format(Decimal(str(value)) * 100, "f") + "%"
                     else:
                         value = format(Decimal(str(value)), "f")
@@ -200,7 +230,7 @@ def inspect_workbook(data, table, requested):
             while values and not values[-1].strip():
                 values.pop()
             if values:
-                yield line, values, flags
+                yield line, values, flags, numeric
         book.close()
     except InputError:
         raise
@@ -215,12 +245,12 @@ def tabular(data, filename, sheet="", header_row=0):
     table = Table(filename, "xlsx" if excel else "csv", "Excel table" if excel else "Delimited text")
     records = []
     source = inspect_workbook(data, table, sheet) if excel else read_csv(data)
-    for line, cells, flags in source:
+    for line, cells, flags, numeric in source:
         if len(cells) > MAX_COLS or line > 200000:
             raise InputError("The table is too wide or long. Export only the quote area.")
         if len(records) > MAX_ROWS + 100:
             raise InputError("Use a smaller file with up to 2,000 item rows.")
-        records.append((line, cells, flags))
+        records.append((line, cells, flags, numeric))
     if len(records) < 2:
         raise InputError("Provide a header row followed by at least one item.")
     if header_row:
@@ -231,16 +261,16 @@ def tabular(data, filename, sheet="", header_row=0):
         idx = max(range(min(30, len(records))), key=lambda i: score_header(records[i][1]))
         if score_header(records[idx][1]) < 2:
             idx = next((i for i, row in enumerate(records) if len(row[1]) >= 3), 0)
-    line, labels, _ = records[idx]
+    line, labels, _, _ = records[idx]
     if len(labels) < 2:
         raise InputError(
             "No column separators found. Try a CSV with headers Item, Qty, Unit price, Amount."
         )
     table.add_headers(labels)
-    for _, cells, _ in records[:idx]:
+    for _, cells, _, _ in records[:idx]:
         table.hint(" ".join(cells))
-    for line, cells, flags in records[idx + 1 :]:
+    for line, cells, flags, numeric in records[idx + 1 :]:
         if excel and len(cells) < len(labels):
             cells = cells + [""] * (len(labels) - len(cells))
-        table.add(cells, line=line, flags=flags)
+        table.add(cells, line=line, flags=flags, numeric=numeric)
     return table.build()

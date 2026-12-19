@@ -1,0 +1,790 @@
+{
+  "packages": {
+    "pdfplumber": "0.11.11",
+    "pypdfium2": "5.15.2",
+    "reportlab": "5.1.3",
+    "rapidocr-onnxruntime": "1.4.4",
+    "onnxruntime": "1.32.0",
+    "opencv-python": "5.1.0.95"
+  },
+  "text": {
+    "totals": {
+      "expected": 104,
+      "errors": 24,
+      "found": 104,
+      "exact_amounts": 104,
+      "exact_items": 104,
+      "tp": 24,
+      "fp": 0,
+      "fn": 0,
+      "unmatched": 0,
+      "bad_gap": 0,
+      "review": 0
+    },
+    "cases": [
+      {
+        "case": "Basic grid",
+        "counts": {
+          "expected": 6,
+          "errors": 2,
+          "found": 6,
+          "exact_amounts": 6,
+          "exact_items": 6,
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "unmatched": 0,
+          "bad_gap": 0,
+          "review": 0
+        },
+        "problems": [],
+        "error": null
+      },
+      {
+        "case": "No borders",
+        "counts": {
+          "expected": 6,
+          "errors": 0,
+          "found": 6,
+          "exact_amounts": 6,
+          "exact_items": 6,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "unmatched": 0,
+          "bad_gap": 0,
+          "review": 0
+        },
+        "problems": [],
+        "error": null
+      },
+      {
+        "case": "Item codes",
+        "counts": {
+          "expected": 7,
+          "errors": 2,
+          "found": 7,
+          "exact_amounts": 7,
+          "exact_items": 7,
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "unmatched": 0,
+          "bad_gap": 0,
+          "review": 0
+        },
+        "problems": [],
+        "error": null
+      },
+      {
+        "case": "Unit column",
+        "counts": {
+          "expected": 6,
+          "errors": 2,
+          "found": 6,
+          "exact_amounts": 6,
+          "exact_items": 6,
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "unmatched": 0,
+          "bad_gap": 0,
+          "review": 0
+        },
+        "problems": [],
+        "error": null
+      },
+      {
+        "case": "Decimal comma",
+        "counts": {
+          "expected": 6,
+          "errors": 2,
+          "found": 6,
+          "exact_amounts": 6,
+          "exact_items": 6,
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "unmatched": 0,
+          "bad_gap": 0,
+          "review": 0
+        },
+        "problems": [],
+        "error": null
+      },
+      {
+        "case": "EU no borders",
+        "counts": {
+          "expected": 7,
+          "errors": 2,
+          "found": 7,
+          "exact_amounts": 7,
+          "exact_items": 7,
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "unmatched": 0,
+          "bad_gap": 0,
+          "review": 0
+        },
+        "problems": [],
+        "error": null
+      },
+      {
+        "case": "Line discounts",
+        "counts": {
+          "expected": 6,
+          "errors": 2,
+          "found": 6,
+          "exact_amounts": 6,
+          "exact_items": 6,
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "unmatched": 0,
+          "bad_gap": 0,
+          "review": 0
+        },
+        "problems": [],
+        "error": null
+      },
+      {
+        "case": "Fractional qty",
+        "counts": {
+          "expected": 6,
+          "errors": 2,
+          "found": 6,
+          "exact_amounts": 6,
+          "exact_items": 6,
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "unmatched": 0,
+          "bad_gap": 0,
+          "review": 0
+        },
+        "problems": [],
+        "error": null
+      },
+      {
+        "case": "Compact print",
+        "counts": {
+          "expected": 10,
+          "errors": 2,
+          "found": 10,
+          "exact_amounts": 10,
+          "exact_items": 10,
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "unmatched": 0,
+          "bad_gap": 0,
+          "review": 0
+        },
+        "problems": [],
+        "error": null
+      },
+      {
+        "case": "Pale text",
+        "counts": {
+          "expected": 6,
+          "errors": 0,
+          "found": 6,
+          "exact_amounts": 6,
+          "exact_items": 6,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "unmatched": 0,
+          "bad_gap": 0,
+          "review": 0
+        },
+        "problems": [],
+        "error": null
+      },
+      {
+        "case": "Two pages",
+        "counts": {
+          "expected": 12,
+          "errors": 4,
+          "found": 12,
+          "exact_amounts": 12,
+          "exact_items": 12,
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "unmatched": 0,
+          "bad_gap": 0,
+          "review": 0
+        },
+        "problems": [],
+        "error": null
+      },
+      {
+        "case": "Wrapped item",
+        "counts": {
+          "expected": 6,
+          "errors": 2,
+          "found": 6,
+          "exact_amounts": 6,
+          "exact_items": 6,
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "unmatched": 0,
+          "bad_gap": 0,
+          "review": 0
+        },
+        "problems": [],
+        "error": null
+      },
+      {
+        "case": "Stacked header",
+        "counts": {
+          "expected": 6,
+          "errors": 2,
+          "found": 6,
+          "exact_amounts": 6,
+          "exact_items": 6,
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "unmatched": 0,
+          "bad_gap": 0,
+          "review": 0
+        },
+        "problems": [],
+        "error": null
+      },
+      {
+        "case": "Dense grid",
+        "counts": {
+          "expected": 14,
+          "errors": 0,
+          "found": 14,
+          "exact_amounts": 14,
+          "exact_items": 14,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "unmatched": 0,
+          "bad_gap": 0,
+          "review": 0
+        },
+        "problems": [],
+        "error": null
+      }
+    ]
+  },
+  "ocr": {
+    "totals": {
+      "expected": 104,
+      "errors": 24,
+      "found": 104,
+      "exact_amounts": 72,
+      "exact_items": 80,
+      "tp": 22,
+      "fp": 0,
+      "fn": 2,
+      "unmatched": 0,
+      "bad_gap": 0,
+      "review": 22
+    },
+    "cases": [
+      {
+        "case": "Basic grid",
+        "counts": {
+          "expected": 6,
+          "errors": 2,
+          "found": 6,
+          "exact_amounts": 6,
+          "exact_items": 6,
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "unmatched": 0,
+          "bad_gap": 0,
+          "review": 0
+        },
+        "problems": [],
+        "error": null
+      },
+      {
+        "case": "No borders",
+        "counts": {
+          "expected": 6,
+          "errors": 0,
+          "found": 6,
+          "exact_amounts": 6,
+          "exact_items": 6,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "unmatched": 0,
+          "bad_gap": 0,
+          "review": 0
+        },
+        "problems": [],
+        "error": null
+      },
+      {
+        "case": "Item codes",
+        "counts": {
+          "expected": 7,
+          "errors": 2,
+          "found": 7,
+          "exact_amounts": 7,
+          "exact_items": 7,
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "unmatched": 0,
+          "bad_gap": 0,
+          "review": 0
+        },
+        "problems": [],
+        "error": null
+      },
+      {
+        "case": "Unit column",
+        "counts": {
+          "expected": 6,
+          "errors": 2,
+          "found": 6,
+          "exact_amounts": 6,
+          "exact_items": 5,
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "unmatched": 0,
+          "bad_gap": 0,
+          "review": 0
+        },
+        "problems": [
+          [
+            4,
+            "different description"
+          ]
+        ],
+        "error": null
+      },
+      {
+        "case": "Decimal comma",
+        "counts": {
+          "expected": 6,
+          "errors": 2,
+          "found": 6,
+          "exact_amounts": 0,
+          "exact_items": 4,
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "unmatched": 0,
+          "bad_gap": 0,
+          "review": 0
+        },
+        "problems": [
+          [
+            1,
+            "wrong numeric input or currency"
+          ],
+          [
+            1,
+            "different description"
+          ],
+          [
+            2,
+            "wrong numeric input or currency"
+          ],
+          [
+            3,
+            "wrong numeric input or currency"
+          ],
+          [
+            4,
+            "wrong numeric input or currency"
+          ],
+          [
+            5,
+            "wrong numeric input or currency"
+          ],
+          [
+            5,
+            "different description"
+          ],
+          [
+            6,
+            "wrong numeric input or currency"
+          ]
+        ],
+        "error": null
+      },
+      {
+        "case": "EU no borders",
+        "counts": {
+          "expected": 7,
+          "errors": 2,
+          "found": 7,
+          "exact_amounts": 7,
+          "exact_items": 7,
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "unmatched": 0,
+          "bad_gap": 0,
+          "review": 0
+        },
+        "problems": [],
+        "error": null
+      },
+      {
+        "case": "Line discounts",
+        "counts": {
+          "expected": 6,
+          "errors": 2,
+          "found": 6,
+          "exact_amounts": 6,
+          "exact_items": 5,
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "unmatched": 0,
+          "bad_gap": 0,
+          "review": 1
+        },
+        "problems": [
+          [
+            1,
+            "different description"
+          ]
+        ],
+        "error": null
+      },
+      {
+        "case": "Fractional qty",
+        "counts": {
+          "expected": 6,
+          "errors": 2,
+          "found": 6,
+          "exact_amounts": 0,
+          "exact_items": 4,
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "unmatched": 0,
+          "bad_gap": 0,
+          "review": 0
+        },
+        "problems": [
+          [
+            1,
+            "wrong numeric input or currency"
+          ],
+          [
+            1,
+            "different description"
+          ],
+          [
+            2,
+            "wrong numeric input or currency"
+          ],
+          [
+            3,
+            "wrong numeric input or currency"
+          ],
+          [
+            4,
+            "wrong numeric input or currency"
+          ],
+          [
+            5,
+            "wrong numeric input or currency"
+          ],
+          [
+            6,
+            "wrong numeric input or currency"
+          ],
+          [
+            6,
+            "different description"
+          ]
+        ],
+        "error": null
+      },
+      {
+        "case": "Compact print",
+        "counts": {
+          "expected": 10,
+          "errors": 2,
+          "found": 10,
+          "exact_amounts": 10,
+          "exact_items": 3,
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "unmatched": 0,
+          "bad_gap": 0,
+          "review": 0
+        },
+        "problems": [
+          [
+            1,
+            "different description"
+          ],
+          [
+            3,
+            "different description"
+          ],
+          [
+            4,
+            "different description"
+          ],
+          [
+            5,
+            "different description"
+          ],
+          [
+            6,
+            "different description"
+          ],
+          [
+            7,
+            "different description"
+          ],
+          [
+            10,
+            "different description"
+          ]
+        ],
+        "error": null
+      },
+      {
+        "case": "Pale text",
+        "counts": {
+          "expected": 6,
+          "errors": 0,
+          "found": 6,
+          "exact_amounts": 6,
+          "exact_items": 5,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "unmatched": 0,
+          "bad_gap": 0,
+          "review": 0
+        },
+        "problems": [
+          [
+            2,
+            "different description"
+          ]
+        ],
+        "error": null
+      },
+      {
+        "case": "Two pages",
+        "counts": {
+          "expected": 12,
+          "errors": 4,
+          "found": 12,
+          "exact_amounts": 12,
+          "exact_items": 10,
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "unmatched": 0,
+          "bad_gap": 0,
+          "review": 1
+        },
+        "problems": [
+          [
+            3,
+            "different description"
+          ],
+          [
+            7,
+            "different description"
+          ]
+        ],
+        "error": null
+      },
+      {
+        "case": "Wrapped item",
+        "counts": {
+          "expected": 6,
+          "errors": 2,
+          "found": 6,
+          "exact_amounts": 6,
+          "exact_items": 4,
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "unmatched": 0,
+          "bad_gap": 0,
+          "review": 0
+        },
+        "problems": [
+          [
+            1,
+            "different description"
+          ],
+          [
+            4,
+            "different description"
+          ]
+        ],
+        "error": null
+      },
+      {
+        "case": "Stacked header",
+        "counts": {
+          "expected": 6,
+          "errors": 2,
+          "found": 6,
+          "exact_amounts": 0,
+          "exact_items": 5,
+          "tp": 0,
+          "fp": 0,
+          "fn": 2,
+          "unmatched": 0,
+          "bad_gap": 0,
+          "review": 6
+        },
+        "problems": [
+          [
+            1,
+            "wrong numeric input or currency"
+          ],
+          [
+            1,
+            "different description"
+          ],
+          [
+            2,
+            "wrong numeric input or currency"
+          ],
+          [
+            2,
+            "missed arithmetic error"
+          ],
+          [
+            3,
+            "wrong numeric input or currency"
+          ],
+          [
+            4,
+            "wrong numeric input or currency"
+          ],
+          [
+            5,
+            "wrong numeric input or currency"
+          ],
+          [
+            5,
+            "missed arithmetic error"
+          ],
+          [
+            6,
+            "wrong numeric input or currency"
+          ]
+        ],
+        "error": null
+      },
+      {
+        "case": "Dense grid",
+        "counts": {
+          "expected": 14,
+          "errors": 0,
+          "found": 14,
+          "exact_amounts": 0,
+          "exact_items": 9,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "unmatched": 0,
+          "bad_gap": 0,
+          "review": 14
+        },
+        "problems": [
+          [
+            1,
+            "wrong numeric input or currency"
+          ],
+          [
+            2,
+            "wrong numeric input or currency"
+          ],
+          [
+            3,
+            "wrong numeric input or currency"
+          ],
+          [
+            3,
+            "different description"
+          ],
+          [
+            4,
+            "wrong numeric input or currency"
+          ],
+          [
+            5,
+            "wrong numeric input or currency"
+          ],
+          [
+            5,
+            "different description"
+          ],
+          [
+            6,
+            "wrong numeric input or currency"
+          ],
+          [
+            7,
+            "wrong numeric input or currency"
+          ],
+          [
+            8,
+            "wrong numeric input or currency"
+          ],
+          [
+            8,
+            "different description"
+          ],
+          [
+            9,
+            "wrong numeric input or currency"
+          ],
+          [
+            9,
+            "different description"
+          ],
+          [
+            10,
+            "wrong numeric input or currency"
+          ],
+          [
+            11,
+            "wrong numeric input or currency"
+          ],
+          [
+            12,
+            "wrong numeric input or currency"
+          ],
+          [
+            12,
+            "different description"
+          ],
+          [
+            13,
+            "wrong numeric input or currency"
+          ],
+          [
+            14,
+            "wrong numeric input or currency"
+          ]
+        ],
+        "error": null
+      }
+    ]
+  }
+}

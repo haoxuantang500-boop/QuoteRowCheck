@@ -30,6 +30,7 @@ class Model(BaseModel):
 
 class RawRow(Model):
     cells: list[Cell] = Field(min_length=1, max_length=MAX_COLS)
+    numeric_columns: list[Index] = Field(default_factory=list, max_length=MAX_COLS)
     page: int = Field(1, ge=1, le=MAX_PAGES)
     line: int = Field(ge=1, le=200000)
     bbox: tuple[Coordinate, Coordinate, Coordinate, Coordinate] | None = None

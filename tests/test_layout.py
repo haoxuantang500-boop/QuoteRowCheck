@@ -3,8 +3,9 @@ from pathlib import Path
 import pytest
 
 from quoterowcheck.engine import evaluate
+from quoterowcheck.fields import header
 from quoterowcheck.ingest import ocr_available, read_document
-from quoterowcheck.layout import page_marker
+from quoterowcheck.layout import Word, extend_header, page_marker
 
 SAMPLES = Path(__file__).parents[1] / "quoterowcheck" / "samples"
 MAPPING = {"item": 0, "qty": 1, "price": 2, "amount": 3}
@@ -35,3 +36,19 @@ def test_scanned_materials_have_twelve_items_not_a_footer():
     for row in result["rows"]:
         if not row["values"].get("unit"):
             assert row["status"] in ("review", "mismatch")
+
+
+def test_stacked_headers_only_join_aligned_words():
+    top = [Word(x, 20, x + 30, 30, text) for x, text in enumerate_header()]
+    original = list(top)
+    extended = extend_header(top, [Word(132, 33, 150, 43, "price")])
+    assert header(extended[2].text) == "price"
+    assert top == original
+    assert extend_header(top, [Word(132, 65, 150, 75, "price")]) == top
+    assert extend_header(top, [Word(132, 33, 150, 43, "22.99")]) == top
+    assert header("Unitrate") == "price"
+    assert header("LineTotal") == "amount"
+
+
+def enumerate_header():
+    return zip((5, 65, 125, 180), ("Item", "Qty", "Unit", "Amount"), strict=True)

@@ -27,6 +27,8 @@ ALIASES = {
     "currency": "currency|ccy|currency code|curr",
 }
 NORMALIZED = {alias: k for k, aliases in ALIASES.items() for alias in aliases.split("|")}
+# Some OCR engines remove the space inside a single column label.
+COMPACT = {label.replace(" ", ""): field for label, field in NORMALIZED.items()}
 TOTAL = re.compile(
     r"^(?:sub\s*total|grand\s*total|total(?:\s+(?:amount|excluding tax|before tax|net|excl vat|due|cost|price|value|ex vat|excl tax|for all items))?|net\s+total|net amount|amount due|balance due|carried forward|brought forward|tax(?:es)?(?:\s*\d+\s*%)?|sales tax|vat(?:\s*\d+\s*%)?|gst|page total|shipping|delivery charge|freight|discount)\s*$",
     re.I,
@@ -42,7 +44,8 @@ def normalize(label):
 
 
 def header(value):
-    return NORMALIZED.get(normalize(TOKENS.sub(" ", value)))
+    label = normalize(TOKENS.sub(" ", value))
+    return NORMALIZED.get(label) or COMPACT.get(label)
 
 
 def map_columns(labels):

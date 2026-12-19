@@ -90,6 +90,36 @@ def header_tokens(group):
     return fields
 
 
+def extend_header(fields, continuation):
+    """Join nearby vertically stacked label fragments only if more fields are resolved."""
+    if not fields or not continuation or len(continuation) > len(fields):
+        return fields
+    before = score_header([f.text for f in fields])
+    if before < 2 or any(human_money(w.text) for w in continuation):
+        return fields
+    updated = list(fields)
+    for word in continuation:
+        i = min(range(len(fields)), key=lambda pos: abs(word.cx - fields[pos].cx))
+        prior = updated[i]
+        if (
+            word.x > prior.right
+            or word.right < prior.x
+            or word.cy - prior.cy > 2.0 * max(word.bottom - word.y, prior.bottom - prior.y)
+        ):
+            return fields
+        combined = prior.text + " " + word.text
+        if not header(combined):
+            return fields
+        updated[i] = Word(
+            min(word.x, prior.x),
+            prior.y,
+            max(word.right, prior.right),
+            max(word.bottom, prior.bottom),
+            combined,
+        )
+    return updated if score_header([f.text for f in updated]) > before else fields
+
+
 def footer_line(group):
     """Return a labeled subtotal or total when the amount is a separate field."""
     if len(group) < 2:
@@ -121,9 +151,15 @@ def attach_loose_rows(table, groups, page_no, width, height, ocr=False):
         if len(g) < 3 or len(g) > 64:
             continue
         fields = header_tokens(g)
+        last = n
+        if n + 1 < len(groups):
+            extended = extend_header(fields, groups[n + 1])
+            if extended is not fields:
+                fields = extended
+                last += 1
         labels = [w.text for w in fields]
         if score_header(labels) >= 3 and "item" in map_columns(labels):
-            possible.append((n, fields))
+            possible.append((last, fields))
     if not possible:
         return False
     n, fields = possible[0]
@@ -150,6 +186,7 @@ def attach_loose_rows(table, groups, page_no, width, height, ocr=False):
             continue
         footer = footer_line(group)
         if footer:
+            table.hint(joined(group))
             table.add_footer(*footer)
             in_footer = True
             continue
@@ -278,5 +315,6 @@ def attach_ruled(table, page, groups, page_no):
             continue
         footer = footer_line(group)
         if footer:
+            table.hint(joined(group))
             table.add_footer(*footer)
     return True

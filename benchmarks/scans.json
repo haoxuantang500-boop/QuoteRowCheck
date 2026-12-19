@@ -1,0 +1,183 @@
+{
+  "72": {
+    "cases": [
+      {
+        "case": "Stock room",
+        "counts": {
+          "expected": 8,
+          "errors": 2,
+          "found": 8,
+          "exact_amounts": 8,
+          "exact_items": 8,
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "unmatched": 0,
+          "bad_gap": 0,
+          "review": 1
+        },
+        "problems": [],
+        "error": null
+      },
+      {
+        "case": "Supplier rebate",
+        "counts": {
+          "expected": 6,
+          "errors": 2,
+          "found": 6,
+          "exact_amounts": 6,
+          "exact_items": 6,
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "unmatched": 0,
+          "bad_gap": 0,
+          "review": 0
+        },
+        "problems": [],
+        "error": null
+      },
+      {
+        "case": "Trade list",
+        "counts": {
+          "expected": 6,
+          "errors": 2,
+          "found": 6,
+          "exact_amounts": 6,
+          "exact_items": 6,
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "unmatched": 0,
+          "bad_gap": 0,
+          "review": 0
+        },
+        "problems": [],
+        "error": null
+      }
+    ],
+    "totals": {
+      "expected": 20,
+      "errors": 6,
+      "found": 20,
+      "exact_amounts": 20,
+      "exact_items": 20,
+      "tp": 6,
+      "fp": 0,
+      "fn": 0,
+      "unmatched": 0,
+      "bad_gap": 0,
+      "review": 1
+    }
+  },
+  "144": {
+    "cases": [
+      {
+        "case": "Stock room",
+        "counts": {
+          "expected": 8,
+          "errors": 2,
+          "found": 8,
+          "exact_amounts": 8,
+          "exact_items": 6,
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "unmatched": 0,
+          "bad_gap": 0,
+          "review": 1
+        },
+        "problems": [
+          [
+            1,
+            "different description"
+          ],
+          [
+            4,
+            "different description"
+          ]
+        ],
+        "error": null
+      },
+      {
+        "case": "Supplier rebate",
+        "counts": {
+          "expected": 6,
+          "errors": 2,
+          "found": 6,
+          "exact_amounts": 6,
+          "exact_items": 3,
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "unmatched": 0,
+          "bad_gap": 0,
+          "review": 1
+        },
+        "problems": [
+          [
+            3,
+            "different description"
+          ],
+          [
+            4,
+            "different description"
+          ],
+          [
+            5,
+            "different description"
+          ]
+        ],
+        "error": null
+      },
+      {
+        "case": "Trade list",
+        "counts": {
+          "expected": 6,
+          "errors": 2,
+          "found": 6,
+          "exact_amounts": 6,
+          "exact_items": 2,
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "unmatched": 0,
+          "bad_gap": 0,
+          "review": 0
+        },
+        "problems": [
+          [
+            1,
+            "different description"
+          ],
+          [
+            2,
+            "different description"
+          ],
+          [
+            3,
+            "different description"
+          ],
+          [
+            6,
+            "different description"
+          ]
+        ],
+        "error": null
+      }
+    ],
+    "totals": {
+      "expected": 20,
+      "errors": 6,
+      "found": 20,
+      "exact_amounts": 20,
+      "exact_items": 11,
+      "tp": 6,
+      "fp": 0,
+      "fn": 0,
+      "unmatched": 0,
+      "bad_gap": 0,
+      "review": 2
+    }
+  }
+}
