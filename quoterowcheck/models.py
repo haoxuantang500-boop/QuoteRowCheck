@@ -40,6 +40,7 @@ class RawRow(Model):
 class Source(Model):
     filename: str = Field(max_length=256)
     kind: Literal["pdf", "csv", "xlsx", "image", "example"]
+    fingerprint: str = Field(default="", pattern=r"^(?:[0-9a-f]{64})?$")
     method: str = Field(max_length=120)
     pages: int = Field(default=1, ge=1, le=MAX_PAGES)
     headers: list[Cell] = Field(min_length=1, max_length=MAX_COLS)
@@ -85,12 +86,24 @@ class Edit(Model):
 
 class Review(Model):
     source: Source
+    verification: Source | None = None
     mapping: dict[Column, Index]
     settings: Settings = Field(default_factory=Settings)
     edits: dict[int, Edit] = Field(default_factory=dict, max_length=MAX_ROWS)
 
     @model_validator(mode="after")
     def validate_indexes(self):
+        other = self.verification
+        if other is not None and (
+            self.source.kind != "pdf"
+            or other.kind != "pdf"
+            or not self.source.fingerprint
+            or self.source.fingerprint != other.fingerprint
+            or self.source.pages != other.pages
+            or other.method != "Local OCR"
+            or "OCR" in self.source.method
+        ):
+            raise ValueError("Cross-checks need the text and OCR of the same PDF.")
         indexes = list(self.mapping.values())
         if len(indexes) != len(set(indexes)) or any(i >= len(self.source.headers) for i in indexes):
             raise ValueError("Assign each source column to at most one field.")

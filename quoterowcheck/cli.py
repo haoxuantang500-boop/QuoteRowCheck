@@ -42,6 +42,9 @@ def parse_args(argv):
         )
         task.add_argument("--number-style", choices=["auto", "dot", "comma"], default="auto")
         task.add_argument("--ocr", choices=["auto", "always", "never"], default="auto")
+        task.add_argument(
+            "--cross-check", action="store_true", help="Compare PDF text to OCR of the same pages"
+        )
         task.add_argument("--sheet", default="", help="Name of a visible Excel sheet")
         task.add_argument(
             "--header-row", type=int, default=0, help="One-based row in a CSV or spreadsheet"
@@ -70,6 +73,7 @@ def read(path, args):
         path.name,
         settings=Settings(currency=args.currency, number_style=args.number_style),
         ocr=args.ocr,
+        cross_check=args.cross_check,
         sheet=args.sheet,
         header_row=args.header_row,
     )
@@ -103,6 +107,10 @@ def print_report(review, report):
             f"Quoted {stats['quoted']}  ·  Calculated {stats['calculated']}  ·  Net {stats['difference']}"
         )
         print(f"Above {stats['over']}  ·  Below {stats['under']}")
+    if proof := report.get("evidence"):
+        print(
+            f"Text vs OCR  ·  {proof['different']} different  ·  {proof['agreed']} agree  ·  {proof['uncertain']} uncertain  ·  {proof['unresolved']} unresolved"
+        )
     for warning in report["warnings"]:
         print(f"  ! {warning}")
 

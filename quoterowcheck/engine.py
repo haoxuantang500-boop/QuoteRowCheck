@@ -3,6 +3,7 @@
 from collections import Counter
 from decimal import ROUND_HALF_UP, Decimal, localcontext
 
+from .evidence import verify
 from .fields import LABELS, normalize
 from .models import COLUMNS, PRECISION, REQUIRED, Edit, Review
 from .numbers import currency_codes, infer_style, parse
@@ -130,6 +131,13 @@ def _evaluate(review):
     records = [dict(raw, **edit.values) for raw, edit in zip(originals, edits, strict=True)]
     active = [r for r, edit in zip(records, edits, strict=True) if not edit.excluded]
     currency, style, conflict, warnings = document_options(review, active)
+    evidence = verify(review, originals, style)
+    if evidence:
+        warnings = [w for w in warnings if "combines searchable text with a large image" not in w]
+        warnings.extend(evidence["warnings"])
+        warnings.append(
+            "OCR is a second reading, not proof of correctness. Check both results against the page."
+        )
     places = PRECISION.get(currency, 2)
     repeats = Counter(r.get("sku", "").casefold() for r in active)
     rate = False
@@ -151,6 +159,10 @@ def _evaluate(review):
         zip(source.rows, originals, records, edits, strict=True)
     ):
         calc = calculate(row, values, edit, style, currency, rate, repeats)
+        if evidence and evidence["rows"][i]["message"] and not edit.verified:
+            calc["issues"].append(evidence["rows"][i]["message"])
+            if calc["status"] == "match":
+                calc["status"] = "review"
         if not edit.excluded:
             if conflict or missing:
                 calc.update(expected=None, gap=None, status="review")
@@ -207,6 +219,7 @@ def _evaluate(review):
     )
     return dict(
         rows=results,
+        evidence=evidence,
         summary=summary,
         currency=currency,
         precision=places,

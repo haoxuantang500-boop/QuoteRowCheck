@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { AlertTriangle, ArrowRight, Check, ChevronRight, CloudOff, Download, FileCode2, FileSpreadsheet, FolderOpen, Info, RotateCcw, ShieldCheck, Table2, Upload } from 'lucide-react'
+import { AlertTriangle, ArrowRight, Check, ChevronRight, CloudOff, Download, FileCode2, FileSpreadsheet, FolderOpen, Info, RotateCcw, ShieldCheck, ScanText, Table2, Upload } from 'lucide-react'
 import {amount, defaults, extensionList, fields, labels, plural, refText, required,
   type Bundle,type Config,type Edit,type Field,type Format,type ImportOptions,type Line,
   type Mapping,type Mode,type Review,type Settings,type Side,type Values} from './domain'
@@ -16,7 +16,7 @@ export function ImportDialog({config,side,prior,choose,load,initial,...props}:Di
   const isTable=!!file && /\.(tsv|csv|xlsx)$/i.test(file.name)
   const isExcel=!!file && /\.xlsx$/i.test(file.name)
   const isJSON=!!file && /\.json$/i.test(file.name)
-  const samples = Object.entries(config.samples).filter(([name])=>config.ocr || name!=='scan.png')
+  const samples = Object.entries(config.samples).filter(([name])=>config.ocr || !['scan.png','layers.pdf'].includes(name))
   if(side==='revision') samples.sort(([a],[b])=>Number(b.startsWith('revision'))-Number(a.startsWith('revision')))
   function select(f?:File){if(f){setFile(f);setOpts(defaults)}}
   return <Modal {...props} title={side==='revision'?'Import revised quote':'Import quote'} subtitle="Open a supplier document or resume a saved review.">
@@ -118,6 +118,7 @@ export function OptionsDialog({data,config,apply,changeSheet,...props}:DialogPro
 }
 
 export function EditDialog({data,row,save,...props}:DialogProps & {data:Bundle,row:Line,save:(edit?:Edit)=>void}){
+  const proof=data.report.evidence?.rows[row.index]
   const edit=data.review.edits[row.index]
   const [values,setValues]=useState<Values>(row.values)
   const [note,setNote]=useState(edit?.note??'')
@@ -134,6 +135,15 @@ export function EditDialog({data,row,save,...props}:DialogProps & {data:Bundle,r
       <span>Difference <strong>{amount(row.gap,data.report,true)}</strong></span></div>
     {row.issues.length>0 && <p className="hint">{row.issues.join(' ')}</p>}
     <form onSubmit={e=>{e.preventDefault();submit()}}>
+      {!!proof?.changed.length && <div className="proof-edits">
+        <b>OCR readings</b>
+        <p>Compare these fields with the page before copying a value.</p>
+        {proof.changed.filter(k=>data.review.mapping[k]!==undefined).map(key=><div key={key}>
+          <span>{labels[key]} <b>{proof.values[key] || 'Unreadable'}</b></span>
+          <button className="text-btn" type="button" disabled={!proof.values[key] || values[key]===proof.values[key]}
+           onClick={()=>setValues({...values,[key]:proof.values[key]})}>{values[key]===proof.values[key] && values[key]?'Copied':'Copy '+labels[key].toLowerCase()}</button>
+        </div>)}
+      </div>}
       <div className="two-cols map-fields edit-fields">
         {(['item','sku','qty','unit','price','amount','discount','currency'] as Field[]).filter(k=>data.review.mapping[k]!==undefined).map(k=>
           <label key={k}>{labels[k]}
@@ -172,12 +182,53 @@ export function HelpDialog({config,...props}:DialogProps&{config:Config}){
   return <Modal {...props} title="How to review a quote" subtitle={'QuoteRowCheck '+config.version+' · Local processing'}>
     <div className="guide-list">
       <section><h3>1. Confirm the source</h3><p>Compare the table to every page. Check the column mapping, number format and currency in Settings. Scans can lose rows or words even when the amounts match.</p></section>
-      <section><h3>2. Work through the flags</h3><p>Choose a line to locate the evidence. Difference is the quoted amount minus quantity × unit price after a line discount. Each result is rounded half up. Opposite differences can cancel out in the total.</p></section>
+      <section><h3>2. Work through the flags</h3><p>Choose a line to locate the evidence. On a text PDF, Cross-check reads the visible page with local OCR. Difference is the quoted amount minus quantity × unit price after a line discount. Each result is rounded half up. Opposite differences can cancel out in the total.</p></section>
       <section><h3>3. Separate corrections from questions</h3><p>Correct misread text in Edit line. If the supplier printed the wrong amount, keep it and add a note. Confirm any correction with the supplier.</p></section>
       <section><h3>4. Compare &amp; save</h3><p>Compare uses exact item codes or normalized names. Duplicate keys need manual matching. Export JSON before closing the tab to resume a review later. Page images are excluded.</p></section>
     </div>
     <div className="alert"><Info/>Checks cover pre-tax line arithmetic. Tax, shipping, overall discounts, contracts and approval decisions are outside this check.</div>
     <p className="hint">{config.ocr?'Local OCR is installed.':'OCR is not installed.'} The app sends your file to its local process on this computer. It has no cloud upload, analytics or document database.</p>
     <div className="modal-actions"><button className="btn primary" onClick={props.close}>Back to work <ArrowRight/></button></div>
+  </Modal>
+}
+
+export function ProofDialog({data,run,inspect,...props}:DialogProps&{data:Bundle,run:()=>void,inspect:(index:number)=>void}){
+  const ev=data.report.evidence
+  const original=data.review.source
+  const other=data.review.verification
+  const differences=ev?.rows.filter(r=>r.status!=='agree')
+  return <Modal {...props} title="Cross-check PDF text" subtitle={original.filename+' · '+plural(original.pages,'page')} wide={!!ev}>
+    {!ev?<>
+      <div className="proof-intro"><ScanText/><div><h3>Read the same pages a second way</h3>
+        <p>The text inside a PDF can disagree with the visible page. This check uses local OCR and pairs lines by their position on the page.</p></div></div>
+      <p className="hint">This can take a few seconds per page. Your current values and edits stay in place. Inspect differences before making a change.</p>
+      <div className="modal-actions"><button className="btn" onClick={props.close}>Cancel</button><button className="btn primary" onClick={run}><ScanText/>Run local OCR</button></div>
+    </>:<>
+      <div className="proof-summary">
+        <span><b>{ev.agreed}</b> Agree</span><span><b>{ev.different}</b> Different</span>
+        <span><b>{ev.uncertain+ev.unresolved}</b> Uncertain</span><span><b>{ev.unpaired.length}</b> OCR only</span>
+      </div>
+      <div className="hint">Printed subtotal from PDF text <b>{original.subtotal||'Unavailable'}</b> · From OCR <b>{ev.subtotal||'Unavailable'}</b></div>
+      {!!ev.warnings.length && <div className="alert"><AlertTriangle/>{ev.warnings.join(' ')}</div>}
+      <div className="proof-list">
+        {differences?.map(d=>{
+          const r=data.report.rows[d.index]
+          return <div className="proof-result" key={d.index}>
+            <div className="subheading"><strong>{r.original.item||'Missing item'}</strong>
+              <button className="text-btn" onClick={()=>inspect(d.index)}>Inspect line {d.index+1}<ArrowRight/></button>
+            </div>
+            <small>{refText(r,original)}{d.confidence!==null?' · OCR score '+(100*d.confidence).toFixed(1)+'%':''}</small>
+            {d.changed.length?<table><thead><tr><th>Field</th><th>PDF text</th><th>Page OCR</th></tr></thead><tbody>
+              {d.changed.map(k=><tr key={k}><td>{labels[k]}</td><td>{r.original[k]||'—'}</td><td>{d.values[k]||'—'}</td></tr>)}
+            </tbody></table>:<p>{d.message}</p>}
+          </div>
+        })}
+        {ev.unpaired.map(j=>{const raw=other!.rows[j];return <div className="proof-result" key={j+'ocr'}>
+          <b>OCR only · Page {raw.page} · Line {raw.line}</b><p>{raw.cells.join(' · ')}</p></div>})}
+        {!differences?.length&&!ev.unpaired.length && <div className="privacy-line"><Check/>All paired rows agree on the compared fields.</div>}
+      </div>
+      <p className="hint">These results compare the original extraction before edits. Names ignore spacing. Both methods can miss the same row.</p>
+      <div className="modal-actions"><button className="btn primary" onClick={props.close}>Done</button></div>
+    </>}
   </Modal>
 }

@@ -32,6 +32,7 @@ BASE = Path(__file__).parent
 SAMPLES = {
     "materials.pdf": "Offsetting errors",
     "revision.pdf": "Revised materials",
+    "layers.pdf": "Text vs image",
     "quote.pdf": "Office supplies",
     "euro.csv": "Discounts in euros",
     "borderless.pdf": "Borderless table",

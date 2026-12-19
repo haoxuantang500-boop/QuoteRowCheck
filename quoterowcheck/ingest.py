@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import base64
+import hashlib
 import importlib.util
 import io
 import threading
@@ -106,6 +107,14 @@ def parse_pdf(data, filename, ocr, show):
             use_ocr = ocr == "always" or (
                 ocr == "auto" and not matched and (len(words) < 5 or bool(page.images))
             )
+            if matched and any(
+                float(img.get("width", 0)) * float(img.get("height", 0))
+                > 0.65 * page.width * page.height
+                for img in page.images
+            ):
+                table.warn(
+                    f"Page {i} combines searchable text with a large image. Cross-check the visible page against the text."
+                )
             if show or use_ocr:
                 p = rendered[i - 1]
                 try:
@@ -167,6 +176,7 @@ def read_document(
     previews=False,
     sheet="",
     header_row=0,
+    cross_check=False,
 ):
     filename = Path(filename.replace("\\", "/")).name
     suffix = Path(filename).suffix.lower()
@@ -190,6 +200,17 @@ def read_document(
         raise InputError(
             "Could not read this file. Try an unlocked PDF, a clean image or a UTF-8 CSV."
         ) from exc
+    source.fingerprint = hashlib.sha256(data).hexdigest()
+    secondary = None
+    if cross_check:
+        if suffix != ".pdf" or "OCR" in source.method:
+            raise InputError(
+                "Cross-check a text PDF. An OCR-only scan has no separate text layer to compare."
+            )
+        secondary = read_document(data, filename, ocr="always")[0].source
     return Review(
-        source=source, mapping=map_columns(source.headers), settings=settings or Settings()
+        source=source,
+        mapping=map_columns(source.headers),
+        settings=settings or Settings(),
+        verification=secondary,
     ), images

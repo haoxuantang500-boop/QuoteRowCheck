@@ -25,7 +25,7 @@ export type Source = {
   sheets: string[], sheet: string, pages: number, subtotal: string, warnings: string[], hints: string[],
   rows: Array<{ cells: string[], page:number, line:number, bbox:[number,number,number,number] | null, confidence:number|null, flags:string[] }>
 }
-export type Review = { source: Source, mapping: Mapping, settings: Settings, edits: Record<number,Edit> }
+export type Review = { source: Source, verification?:Source|null, mapping: Mapping, settings: Settings, edits: Record<number,Edit> }
 export type Line = {
   index:number, page:number, line:number, status:Status, issues:string[], expected: Amount, gap: Amount,
   original: Values, values:Values, changed:Field[], parsed: Record<'qty'|'price'|'amount',Amount>
@@ -34,7 +34,14 @@ export type Summary = {
   total:number, checked:number, mismatches:number, review:number, matches:number, excluded:number, edited:number,
   quoted:Amount, calculated:Amount, difference:Amount, over:Amount, under:Amount, subtotal:Amount, printed_gap:Amount
 }
+export type EvidenceLine = {
+  index:number, ocr_index:number|null, status:'agree'|'different'|'uncertain'|'missing'|'ambiguous'|'incomplete',
+  changed:Field[], values:Values, confidence:number|null, message:string
+}
+export type Evidence = {rows:EvidenceLine[],unpaired:number[],warnings:string[],
+  different:number,agreed:number,uncertain:number,unresolved:number,subtotal:string}
 export type Report = {
+  evidence?:Evidence|null,
   rows:Line[], currency:string, precision:number, style:string,
   warnings:string[], needs_review:boolean, missing:Field[], summary:Summary
 }

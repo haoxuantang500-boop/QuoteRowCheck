@@ -237,3 +237,15 @@
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;transition:none!important;scroll-behavior:auto!important}
 }
+
+@media(max-width:590px){
+ .titlebar .btn-row:has(.proof-btn){gap:5px}
+ .titlebar .btn-row:has(.proof-btn) .btn{padding:0 7px;font-size:12px;gap:5px}
+ .titlebar .btn-row:has(.proof-btn) .btn svg{width:14px}
+ .titlebar .btn-row:has(.proof-btn) .export-btn svg:last-child{display:none}
+}
+@media(max-width:385px){
+ .titlebar .btn-row:has(.proof-btn) .btn svg{display:none}
+ .proof-result{padding:12px}
+ .proof-result td,.proof-result th{padding:7px 4px}
+}

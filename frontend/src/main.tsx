@@ -1,18 +1,18 @@
 import {createRoot} from 'react-dom/client'
 import {useEffect, useState} from 'react'
-import {AlertCircle, ArrowLeft, ChevronDown, CircleHelp, Download, FileCheck2, FileSearch, ListChecks, GitCompareArrows, LoaderCircle, LockKeyhole, Settings2, Upload, X} from 'lucide-react'
+import {AlertCircle, ArrowLeft, ChevronDown, CircleHelp, Download, FileCheck2, FileSearch, ListChecks, GitCompareArrows, LoaderCircle, LockKeyhole, Settings2, Upload, X, ScanText} from 'lucide-react'
 import '@fontsource-variable/dm-sans'
 import './style.css'
 import './dialogs.css'
 import './responsive.css'
 import {FileBadge, IconButton} from './Common'
-import {EditDialog,ExportDialog,HelpDialog,ImportDialog,OptionsDialog} from './Dialogs'
+import {EditDialog,ExportDialog,HelpDialog,ImportDialog,OptionsDialog,ProofDialog} from './Dialogs'
 import {LinePanel,Metrics,ReviewFoot,SourcePanel,Warnings} from './ReviewPanel'
 import {ComparePanel} from './Comparison'
 import {check,compact,defaults,download,errorText,getConfig,plural,preferred,sample,upload,
   type Bundle,type Config,type Criteria,type Edit,type Format,type ImportOptions,type Review,type Side} from './domain'
 
-type Dialog='import'|'settings'|'edit'|'export'|'help'
+type Dialog='import'|'settings'|'edit'|'export'|'help'|'proof'
 type Session={original:Bundle,revision?:Bundle}
 function App(){
   const [config,setConfig]=useState<Config>()
@@ -94,6 +94,19 @@ function App(){
       setSession(prev=>({...prev!,[target]:{...prev![target],review:next,report,dirty:true}}))
     })
   }
+  async function crossCheck(){
+    if(!data || busy)return
+    setBusy('Reading the page images with local OCR…')
+    setError('')
+    try{
+      const scan=data.sample?await sample(data.sample,'always'):await upload(data.file!,{...defaults,ocr:'always'})
+      const next={...review,verification:scan.review.source}
+      const checked=await check(next)
+      const matched=checked.evidence?.rows.find(r=>r.status==='different')??checked.evidence?.rows.find(r=>r.status!=='agree')
+      setSession(prev=>({...prev!,[side]:{...data,review:next,report:checked,dirty:true}}))
+      if(matched)select(matched.index)
+    }catch(e){setError(errorText(e))}finally{setBusy('')}
+  }
   function saveEdit(edit?:Edit){
     const edits={...review.edits}
     if(edit)edits[index]=edit
@@ -147,6 +160,8 @@ function App(){
             </div>
           </div>
           <div className="btn-row">
+            {(report.evidence||(!data.restored&&source.kind==='pdf'&&!source.method.includes('OCR')&&config.ocr)) &&
+              <button className="btn proof-btn" title="Compare PDF text to the visible page" onClick={()=>show('proof')}><ScanText/>{report.evidence?'OCR results':'Cross-check'}</button>}
             <button className="btn" onClick={()=>show('settings')}><Settings2/>Settings</button>
             <button className="btn export-btn" onClick={()=>show('export')}><Download/>Export report<ChevronDown/></button>
           </div>
@@ -172,6 +187,7 @@ function App(){
       changeSheet={name=>{if(focused.file)openFile(focused.file,{...defaults,sheet:name})}}/>}
     {dialog==='edit' && <EditDialog {...dialogProps} data={data} row={report.rows[index]} save={saveEdit}/>}
     {dialog==='export' && <ExportDialog {...dialogProps} data={data} save={save}/>}
+    {dialog==='proof' && <ProofDialog {...dialogProps} data={data} run={crossCheck} inspect={i=>{select(i);close();setMobile('lines')}}/>}
     {dialog==='help' && <HelpDialog {...dialogProps} config={config}/>}
   </>
 }

@@ -60,10 +60,14 @@ def flat_rows(review, report):
         "OCR score",
         *("Original " + LABELS[f].lower() for f in FIELDS),
         "File warnings",
+        "Cross-check",
+        "OCR differences",
+        *("OCR " + LABELS[f].lower() for f in FIELDS),
     ]
     for row in report["rows"]:
         i = row["index"]
         edit = review.edits.get(i, Edit())
+        witness = report["evidence"]["rows"][i] if report["evidence"] else {}
         yield [
             review.source.filename,
             row["page"],
@@ -77,9 +81,12 @@ def flat_rows(review, report):
             edit.note,
             "Yes" if edit.verified else "No",
             ", ".join(LABELS[k] for k in row["changed"]),
-            review.source.rows[i].confidence,
+            witness.get("confidence") if witness else review.source.rows[i].confidence,
             *(row["original"].get(f, "") for f in FIELDS),
             " ".join(report["warnings"]),
+            witness.get("status", ""),
+            ", ".join(witness.get("changed", [])),
+            *(witness.get("values", {}).get(f, "") for f in FIELDS),
         ]
 
 
@@ -409,7 +416,8 @@ def workbook(review, report):
                 write_decimal(main, n, col, row["parsed"][field], band[field], band["text"])
         write_decimal(main, n, 6, row["expected"], band["amount"], band["text"])
         write_decimal(main, n, 7, row["gap"], band["gap"], band["text"])
-        main.write(n, 11, entry.confidence, band["score"])
+        score = report["evidence"]["rows"][i]["confidence"] if report["evidence"] else entry.confidence
+        main.write(n, 11, score, band["score"])
         raw.set_row(i + 4, min(400, 18 * (2 + max(map(len, entry.cells)) // 17)))
         raw.write_row(i + 4, 0, [ref, entry.page, entry.line, *entry.cells], band["text"])
         if i in review.edits:
@@ -446,6 +454,62 @@ def workbook(review, report):
     for i, record in enumerate(decisions):
         log.set_row(4 + i, min(400, max(30, 16 * (1 + max(map(len, record)) // 22))))
         log.write_row(4 + i, 0, record, bands[i % 2]["text"])
+    if proof := report["evidence"]:
+        secondary = review.verification
+        audit = tab(
+            "Cross-check",
+            [14, 18, 29, 16, 22, 30, 30, 30],
+            "PDF text compared with OCR",
+            f"Original extraction before edits. PDF subtotal  {source.subtotal or 'Unavailable'}    /    OCR subtotal  {secondary.subtotal or 'Unavailable'}",
+            "#A07028",
+        )
+        differences = []
+        for check in proof["rows"]:
+            i, j = check["index"], check["ocr_index"]
+            ref = f"P{source.rows[i].page} L{source.rows[i].line}"
+            original = report["rows"][i]["original"]
+            for field in check["changed"] or [None]:
+                differences.append(
+                    [
+                        ref,
+                        check["status"].title(),
+                        original.get("item", ""),
+                        check["confidence"],
+                        LABELS.get(field, ""),
+                        original.get(field, ""),
+                        check["values"].get(field, ""),
+                        check["message"],
+                    ]
+                )
+        for j in proof["unpaired"]:
+            unpaired = secondary.rows[j]
+            differences.append(
+                [
+                    f"P{unpaired.page} L{unpaired.line}",
+                    "OCR only",
+                    "",
+                    unpaired.confidence,
+                    "",
+                    "",
+                    " • ".join(unpaired.cells),
+                    "Check the source for missed rows.",
+                ]
+            )
+        head(
+            audit,
+            3,
+            ["Ref", "Result", "Item", "OCR score", "Field", "PDF text", "OCR reading", "Finding"],
+            len(differences),
+            1,
+        )
+        for k, record in enumerate(differences):
+            band = bands[k % 2]
+            audit.set_row(k + 4, min(400, max(33, 16 * (1 + max(len(str(x)) for x in record) // 25))))
+            audit.write_row(k + 4, 0, record, band["text"])
+            audit.write_string(
+                k + 4, 1, record[1], statuses["match" if record[1] == "Agree" else "review"]
+            )
+            audit.write(k + 4, 3, record[3], band["score"])
     book.close()
     return output.getvalue()
 

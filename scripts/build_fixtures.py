@@ -6,6 +6,7 @@ from pathlib import Path
 import pypdfium2 as pdfium
 from reportlab.lib.colors import HexColor
 from reportlab.lib.pagesizes import A4
+from reportlab.lib.utils import ImageReader
 from reportlab.pdfgen.canvas import Canvas
 
 OUT = Path(__file__).resolve().parents[1] / "quoterowcheck" / "samples"
@@ -28,7 +29,7 @@ def rect(c, x, y, w, h, color):
     c.rect(x, A4[1] - y - h, w, h, fill=1, stroke=0)
 
 
-def quote(name, pages, quote_id, total, ruled=True):
+def quote(name, pages, quote_id, total, ruled=True, page_scan=None):
     c = Canvas(str(OUT / name), pagesize=A4, invariant=True)
     c.setTitle(f"Sample supply quote {quote_id}")
     c.setAuthor("QuoteRowCheck")
@@ -91,6 +92,8 @@ def quote(name, pages, quote_id, total, ruled=True):
         draw(c, 36, 777, "Prices exclude VAT and shipping. All amounts are in GBP.", 10, False, SECOND)
         draw(c, 36, 797, "Synthetic data for testing only.", 9, False, SECOND)
         draw(c, 559, 797, f"{quote_id}  /  {n}", 9, True, SECOND, True)
+        if page_scan is not None:
+            c.drawImage(ImageReader(page_scan), 0, 0, width=A4[0], height=A4[1])
         c.showPage()
     c.save()
 
@@ -132,6 +135,16 @@ def build():
     b[4] = ["PW-121", "Cable ties", "pack", "3", "5.00", "15.00"]
     quote("revision.pdf", [a, b], "PW-284-R2", subtotal(a + b))
     quote("borderless.pdf", [a], "PW-285", subtotal(a), ruled=False)
+    # Emulate a scanned quote with a stale searchable text layer. Both versions
+    # balance independently. The visible page contains two worktops, not three.
+    with pdfium.PdfDocument(OUT / "borderless.pdf") as doc:
+        page = doc[0]
+        bitmap = page.render(scale=2.5)
+        image = bitmap.to_pil().convert("RGB")
+        bitmap.close()
+        page.close()
+    a[1][3], a[1][5] = "3", "375.00"
+    quote("layers.pdf", [a], "PW-285", subtotal(a), ruled=False, page_scan=image)
     scan()
 
 
