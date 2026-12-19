@@ -1,1 +1,2 @@
-pdfplumber==0.11.9
+# Run from the root of a source checkout.
+-e .

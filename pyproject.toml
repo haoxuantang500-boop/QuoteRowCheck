@@ -1,0 +1,42 @@
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[project]
+name = "quoterowcheck"
+version = "0.1.0"
+description = "Review supplier quotes against their source documents, locally."
+readme = "README.md"
+requires-python = ">=3.11,<3.15"
+keywords = ["pdf", "document-ai", "table-extraction", "ocr", "procurement"]
+dependencies = [
+  "pdfplumber>=0.11.9,<0.12",
+  "pypdfium2>=4.30,<6",
+  "pillow>=11.2,<14",
+  "pydantic>=2.11,<3",
+  "fastapi>=0.119,<1",
+  "uvicorn>=0.36,<1",
+  "python-multipart>=0.0.22,<0.1",
+  "defusedxml>=0.7,<1",
+  "openpyxl>=3.1.5,<4",
+  "xlsxwriter>=3.2.5,<4",
+]
+
+[project.optional-dependencies]
+ocr = ["rapidocr-onnxruntime==1.4.4","onnxruntime>=1.22,<2"]
+test = ["pytest>=8,<10", "pytest-cov>=6,<8", "httpx>=0.28,<1", "reportlab>=4.3,<6", "ruff>=0.15,<0.20"]
+[project.scripts]
+quoterowcheck = "quoterowcheck.cli:main"
+[tool.hatch.build.targets.wheel]
+packages = ["quoterowcheck"]
+[tool.hatch.build.targets.sdist]
+include = ["/quoterowcheck", "/check.py", "/tests", "/frontend/src", "/frontend/index.html", "/frontend/package.json", "/frontend/pnpm-lock.yaml", "/frontend/tsconfig.json", "/frontend/vite.config.ts", "/examples", "/README.md", "/LICENSE", "/NOTICE.md"]
+[tool.ruff]
+line-length = 104
+target-version = "py311"
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "B", "UP"]
+ignore = ["B008"]
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["ocr: runs the optional local OCR engine"]
