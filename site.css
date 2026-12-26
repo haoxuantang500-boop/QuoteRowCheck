@@ -474,6 +474,18 @@ code {
   font-size: 0.86em;
   color: #184f42;
 }
+.install .feedback {
+  margin-top: 18px;
+  font-size: 15px;
+  color: var(--soft);
+}
+.feedback a {
+  display: inline-block;
+  color: var(--pine);
+  font-weight: 620;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .stack > div {
   display: grid;
   grid-template-columns: 26% 1fr;
