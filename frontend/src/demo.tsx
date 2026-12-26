@@ -1,5 +1,5 @@
 import { createRoot } from 'react-dom/client'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   ArrowLeft,
   ArrowRight,
@@ -20,6 +20,13 @@ import { LinePanel, SourcePanel } from './ReviewPanel'
 import { amount, labels, type Bundle, type Comparison, type Side } from './domain'
 
 type Example = Bundle & { fileUrl: string; workbook: string }
+const project = 'https://github.com/haoxuantang500-boop/QuoteRowCheck'
+const hosted = /^https?:$/.test(window.location.protocol)
+const tabs = ['arithmetic', 'ocr', 'revision']
+function currentCase() {
+  return Math.max(0, tabs.indexOf(window.location.hash.slice(1)))
+}
+
 const cases = [
   [
     'Line arithmetic',
@@ -57,8 +64,14 @@ function Guide({ close }: { close: () => void }) {
         <section>
           <h3>1. Open the project folder</h3>
           <p>
-            Download the source release of QuoteRowCheck and extract it. The full app includes the Python
-            engine, bundled web interface and setup guide.
+            {hosted ? (
+              <a href={project + '/releases/latest'} className="source-link" target="_blank" rel="noreferrer">
+                Download the source release on GitHub
+              </a>
+            ) : (
+              'Download the source release of QuoteRowCheck'
+            )}{' '}
+            and extract it. The full app includes the Python engine, bundled web interface and setup guide.
           </p>
         </section>
         <section>
@@ -77,8 +90,10 @@ function Guide({ close }: { close: () => void }) {
         </section>
       </div>
       <p className="hint">
-        The standalone demo makes no network requests. Sample documents are fictional and contain deliberate
-        errors.
+        {hosted
+          ? 'This demo only uses bundled samples. Your own documents stay in the local app.'
+          : 'The standalone demo works offline.'}{' '}
+        Sample documents are fictional and contain deliberate errors.
       </p>
       <div className="modal-actions">
         <button className="btn primary" onClick={close}>
@@ -89,7 +104,7 @@ function Guide({ close }: { close: () => void }) {
   )
 }
 function Demo() {
-  const [topic, setTopic] = useState(0)
+  const [topic, setTopic] = useState(currentCase)
   const [line, select] = useState(1)
   const [side, setSide] = useState<Side>()
   const [mobile, setMobile] = useState('lines')
@@ -101,7 +116,16 @@ function Demo() {
   const summary = quote.report.summary
   const diff = data.comparison
   const comparing = topic === 2 && !side
+  useEffect(() => {
+    const change = () => resetCase(currentCase())
+    window.addEventListener('hashchange', change)
+    return () => window.removeEventListener('hashchange', change)
+  }, [])
   function choose(i: number) {
+    if (hosted) window.history.replaceState(null, '', '#' + tabs[i])
+    resetCase(i)
+  }
+  function resetCase(i: number) {
     setSide(undefined)
     setTopic(i)
     select(1)
@@ -117,11 +141,20 @@ function Demo() {
     <>
       <header className="app-header">
         <div className="container header-inner">
-          <div className="brand">
+          <a
+            className="brand"
+            href={hosted ? '../' : '#arithmetic'}
+            aria-label={hosted ? 'QuoteRowCheck home' : 'QuoteRowCheck'}
+          >
             <img width="35" height="35" src={data.logo} alt="" />
             QuoteRowCheck
-          </div>
+          </a>
           <span className="demo-chip">Interactive demo</span>
+          {hosted && (
+            <a className="project-link" href={project} target="_blank" rel="noreferrer">
+              GitHub <ArrowRight />
+            </a>
+          )}
           <button className="btn primary" onClick={() => setHelp(true)}>
             <MonitorDown />
             Run locally

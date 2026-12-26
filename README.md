@@ -2,13 +2,19 @@
 
 **Catch line errors that a correct subtotal hides.** Open a supplier quote, recalculate the amounts and jump to the original page. Compare revisions and check whether a PDF’s searchable text agrees with the page you see.
 
-[Offline demo](index.html) · [Quick start](START_HERE.md) · [Examples](quoterowcheck/samples) · [Benchmark](benchmarks/README.md) · [How it works](docs/architecture.md)
+**[Try the interactive demo](https://haoxuantang500-boop.github.io/QuoteRowCheck/demo/)** · [45-second tour](https://haoxuantang500-boop.github.io/QuoteRowCheck/assets/QuoteRowCheck-demo.mp4) · [Download v0.1.0](https://github.com/haoxuantang500-boop/QuoteRowCheck/releases/tag/v0.1.0) · [Quick start](START_HERE.md) · [Benchmark](benchmarks/README.md)
 
-![QuoteRowCheck highlights a £25 discrepancy in a supplier PDF alongside the extracted line and calculation.](docs/images/review.png)
+[![QuoteRowCheck highlights a £25 discrepancy in a supplier PDF alongside the extracted line and calculation.](docs/images/review.png)](https://haoxuantang500-boop.github.io/QuoteRowCheck/demo/)
 
 ## Try it in a minute
 
-Download this project and open [index.html](index.html) in a browser. The self-contained demo has three interactive cases and downloadable reports. It works offline with fictional examples. To check your own documents, run the full app.
+Choose one of three fictional cases in the [browser demo](https://haoxuantang500-boop.github.io/QuoteRowCheck/demo/). No installation or account is required.
+
+- [Line arithmetic](https://haoxuantang500-boop.github.io/QuoteRowCheck/demo/#arithmetic) shows how two £25 errors cancel out.
+- [PDF text vs OCR](https://haoxuantang500-boop.github.io/QuoteRowCheck/demo/#ocr) highlights a stale searchable layer.
+- [Revision comparison](https://haoxuantang500-boop.github.io/QuoteRowCheck/demo/#revision) reveals a change in unit with no change in price.
+
+The demo includes sample documents and downloadable Excel reports. For offline use, download the project and open [index.html](index.html) in a browser. Run the full app on your own computer to review real documents.
 
 ### Run the full app
 

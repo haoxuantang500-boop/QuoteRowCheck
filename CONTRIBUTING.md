@@ -52,6 +52,19 @@ Playwright starts a separate server on port 8876. Leave it free. A local Chromiu
 
 [The architecture guide](docs/architecture.md) explains where each rule lives. The [walkthrough](docs/walkthrough.md) gives expected results for the default cases.
 
+## Preview the public site
+
+The [public website](https://haoxuantang500-boop.github.io/QuoteRowCheck/) is static. The home page loads the video on demand. The demo runs with bundled fictional examples. Real document processing stays in the local Python app.
+
+Use the [example video](https://haoxuantang500-boop.github.io/QuoteRowCheck/assets/QuoteRowCheck-demo.mp4) or a local copy of the same recording. Build the site into an empty directory and preview the same path prefix used in production.
+
+```sh
+python scripts/build_pages.py --video /path/to/QuoteRowCheck-demo.mp4 --out build/preview/QuoteRowCheck
+python -m http.server 8000 --bind 127.0.0.1 --directory build/preview
+```
+
+Open [the site preview](http://127.0.0.1:8000/QuoteRowCheck/) and check the three demo links, PDF and Excel downloads, story video and mobile navigation. Only the staged directory belongs on the `gh-pages` branch. Do not publish the working directory, a local environment or user documents.
+
 ## Before a release
 
 Run `uv lock --check`, the Python and browser suites, and `uv build`. Install the wheel in an empty environment and run the CLI from outside the source directory. Extract a clean source archive and check that the launcher and offline tour also work without development tools. Ship only fictional examples. Do not commit environment folders, user exports or local logs.

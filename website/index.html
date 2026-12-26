@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Inspect supplier quote arithmetic, track revision changes and compare PDF text with local OCR. Explore a working demo, results and source code."
+    />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="theme-color" content="#007565" />
+    <link
+      rel="canonical"
+      href="https://haoxuantang500-boop.github.io/QuoteRowCheck/"
+    />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:title"
+      content="QuoteRowCheck · Find the errors a subtotal hides"
+    />
+    <meta
+      property="og:description"
+      content="Explore three supplier quotes. Catch offsetting errors, compare changes and check PDF text against local OCR."
+    />
+    <meta
+      property="og:image"
+      content="https://haoxuantang500-boop.github.io/QuoteRowCheck/assets/review.png"
+    />
+    <meta
+      property="og:url"
+      content="https://haoxuantang500-boop.github.io/QuoteRowCheck/"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="assets/logo.svg" />
+    <title>QuoteRowCheck · Supplier quote review</title>
+    <link rel="stylesheet" href="site.css" />
+    <script defer src="site.js"></script>
+  </head>
+  <body>
+    <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="arrow" viewBox="0 0 24 24">
+        <path d="M4 12h16m-7-7 7 7-7 7" />
+      </symbol>
+      <symbol id="export" viewBox="0 0 24 24">
+        <path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" />
+      </symbol>
+      <symbol id="play" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="10" />
+        <path fill="currentColor" stroke="none" d="m10 7.5 7 4.5-7 4.5Z" />
+      </symbol>
+      <symbol id="close" viewBox="0 0 24 24">
+        <path d="M5 5l14 14M19 5 5 19" />
+      </symbol>
+      <symbol id="pdf" viewBox="0 0 24 24">
+        <path d="M5 2h9l5 5v15H5ZM14 2v5h5M8 12h8m-8 4h6" />
+      </symbol>
+      <symbol id="check" viewBox="0 0 24 24">
+        <path d="m4 12 5 5L20 6" />
+      </symbol>
+    </svg>
+    <header>
+      <nav class="wrap" aria-label="Main">
+        <a class="brand" href="#top"
+          ><img
+            width="36"
+            height="36"
+            alt=""
+            src="assets/logo.svg"
+          />QuoteRowCheck</a
+        >
+        <div class="navlinks">
+          <a href="#workflow">How it works</a><a href="#results">Benchmark</a
+          ><a href="#install">Run locally</a>
+        </div>
+        <a
+          class="ghost"
+          href="https://github.com/haoxuantang500-boop/QuoteRowCheck"
+          >View on GitHub <svg class="out"><use href="#arrow" /></svg
+        ></a>
+      </nav>
+    </header>
+    <main id="top">
+      <section class="hero wrap">
+        <div class="intro">
+          <div class="kicker"><span></span>Document AI <i></i> Procurement</div>
+          <h1>Find the errors<br /><em>a subtotal hides.</em></h1>
+          <p>
+            Check a supplier quote line by line. Jump to the original page, spot
+            changed terms and verify the PDF text with local OCR.
+          </p>
+          <div class="buttons">
+            <a class="primary" href="demo/"
+              >Try the demo <svg><use href="#arrow" /></svg></a
+            ><button class="movie" id="watch">
+              <svg><use href="#play" /></svg>Watch 45s
+            </button>
+          </div>
+          <p class="fine">Three fictional cases. No sign-in or installation.</p>
+        </div>
+        <div class="stage">
+          <div class="samplebar">
+            <span
+              ><svg><use href="#pdf" /></svg> materials.pdf</span
+            ><span id="page">Page 1 of 2</span>
+          </div>
+          <div class="slip">
+            <div class="pair">
+              <small>Quoted subtotal</small><small>Net difference</small
+              ><b>£1,486.10</b><b>£0.00</b>
+            </div>
+            <div class="viewport">
+              <div class="paper">
+                <img
+                  src="assets/page-1.jpg"
+                  alt="Page one of the example quote with the oak worktop highlighted"
+                  id="scan"
+                /><span class="focus"></span>
+              </div>
+            </div>
+            <div id="line" aria-live="polite">
+              <div>
+                <b id="item">Oak worktop</b
+                ><span id="math">2 × £125.00 = £250.00</span>
+              </div>
+              <div>
+                <b id="delta">+£25.00</b
+                ><span id="printed">Quoted £275.00</span>
+              </div>
+            </div>
+          </div>
+          <div class="samplebar stagefoot">
+            <span class="steps"
+              ><i></i><i></i><span id="progress">Flag 1 of 2</span></span
+            ><button id="next">
+              Next flag <svg><use href="#arrow" /></svg>
+            </button>
+          </div>
+        </div>
+      </section>
+      <section class="workflow wrap" id="workflow">
+        <div class="eyebrow">Review workflow</div>
+        <h2>Three questions before accepting a quote</h2>
+        <div class="stepsgrid">
+          <article>
+            <div class="idx">
+              <svg viewBox="0 0 24 24">
+                <rect x="4" y="2" width="16" height="20" rx="2" />
+                <path
+                  d="M8 6h8M8 11h1m3 0h1m3 0h.1M8 15h1m3 0h1m3 0h.1M8 19h1m3 0h4"
+                /></svg
+              >01
+            </div>
+            <h3>
+              <a href="demo/#arithmetic"
+                >Do the lines add up?
+                <svg class="out"><use href="#arrow" /></svg
+              ></a>
+            </h3>
+            <p>
+              Two worktops are £25 over. Four sets of shelves are £25 under. The
+              total looks right. Decimal arithmetic reveals both discrepancies.
+            </p>
+          </article>
+          <article>
+            <div class="idx">
+              <svg viewBox="0 0 24 24">
+                <path d="M3 7h18l-4-4M21 17H3l4 4M8 7v5m8 0v5" /></svg
+              >02
+            </div>
+            <h3>
+              <a href="demo/#revision"
+                >Did the terms change?
+                <svg class="out"><use href="#arrow" /></svg
+              ></a>
+            </h3>
+            <p>
+              The revised quote costs £5 less. Varnish is now sold by the can at
+              the same price per unit. Check the pack size before comparing
+              offers.
+            </p>
+          </article>
+          <article>
+            <div class="idx">
+              <svg viewBox="0 0 24 24">
+                <path
+                  d="M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5M5 12h14M9 7h6m-6 10h6"
+                /></svg
+              >03
+            </div>
+            <h3>
+              <a href="demo/#ocr"
+                >Does the text match the page?
+                <svg class="out"><use href="#arrow" /></svg
+              ></a>
+            </h3>
+            <p>
+              The searchable text says three worktops. The image shows two.
+              Pairing rows by location exposes a difference that arithmetic
+              alone cannot catch.
+            </p>
+          </article>
+        </div>
+      </section>
+      <section class="results" id="results">
+        <div class="wrap resultsgrid">
+          <div>
+            <div class="eyebrow">Extraction benchmark</div>
+            <h2>Where OCR still needs a reviewer</h2>
+            <p>
+              On 14 synthetic quotes, changes to header grouping and currency
+              detection improved numeric extraction. The OCR model stayed the
+              same.
+            </p>
+            <p>
+              Some item names still lost spaces. All 24 planted errors were
+              found after the changes, with no false arithmetic flags and two
+              additional lines marked for review.
+            </p>
+            <a
+              class="textlink"
+              href="assets/results.json"
+              download="QuoteRowCheck-benchmark.json"
+              >Download measured results <svg><use href="#export" /></svg
+            ></a>
+          </div>
+          <div class="plot" aria-label="Before and after OCR performance">
+            <div class="plot-title">Rows with correct numbers and currency</div>
+            <div class="bar-label">Before layout fixes <b>72 / 104</b></div>
+            <div class="bar"><i></i></div>
+            <div class="bar-label">After layout fixes <b>104 / 104</b></div>
+            <div class="bar good"><i></i></div>
+            <div class="plot-title second">Exact item descriptions</div>
+            <div class="bar-label">Both runs <b>80 / 104</b></div>
+            <div class="bar caution"><i></i></div>
+            <p>
+              These examples were used during development. Accuracy on new
+              suppliers and camera photos remains unmeasured.
+            </p>
+          </div>
+        </div>
+      </section>
+      <section class="wrap install" id="install">
+        <div>
+          <div class="eyebrow">Under the hood</div>
+          <h2>Run it on your own computer</h2>
+          <p>
+            Download the source ZIP and extract it. With Python 3.12 or uv
+            installed, open <code>Start.command</code> on macOS or
+            <code>Start.cmd</code> on Windows. On Linux, run
+            <code>sh Start.command</code>. Initial setup needs internet access.
+          </p>
+          <div class="buttons">
+            <a
+              class="primary"
+              href="https://github.com/haoxuantang500-boop/QuoteRowCheck/releases/download/v0.1.0/QuoteRowCheck-v0.1.0.zip"
+              ><svg><use href="#export" /></svg>Download source</a
+            ><a class="movie" href="demo/"
+              >Open demo <svg><use href="#arrow" /></svg
+            ></a>
+          </div>
+        </div>
+        <div class="stack">
+          <div>
+            <b>Read</b
+            ><span
+              >PDF, XLSX, CSV, TSV, JPG and PNG<br />pdfplumber, PDFium and
+              RapidOCR</span
+            >
+          </div>
+          <div>
+            <b>Check</b
+            ><span
+              >Python Decimal, per-line rounding and discounts<br />FastAPI,
+              React and TypeScript</span
+            >
+          </div>
+          <div>
+            <b>Review</b
+            ><span
+              >Original values, edits and source locations<br />Excel, CSV and
+              resumable JSON reports</span
+            >
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="wrap">
+      <span>QuoteRowCheck <i></i> v0.1.0</span
+      ><span
+        >MIT <i></i> <a href="assets/licenses.txt">Licenses &amp; notices</a>
+        <i></i>
+        <a href="https://github.com/haoxuantang500-boop/QuoteRowCheck"
+          >GitHub</a
+        ></span
+      >
+    </footer>
+    <dialog id="viewer" class="film" aria-labelledby="viewer-title">
+      <div class="viewerbar">
+        <b id="viewer-title">Product tour</b>
+        <button aria-label="Close" class="close">
+          <svg><use href="#close" /></svg>
+        </button>
+      </div>
+      <div id="content">
+        <video
+          controls
+          playsinline
+          preload="none"
+          muted
+          aria-label="45-second walkthrough with on-screen explanations"
+        ></video>
+        <div class="filmfooter">
+          <span id="film-note">45 seconds · On-screen captions · No audio</span>
+          <a href="assets/QuoteRowCheck-demo.mp4" download>Download MP4</a>
+        </div>
+      </div>
+    </dialog>
+  </body>
+</html>

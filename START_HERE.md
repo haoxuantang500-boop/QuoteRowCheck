@@ -1,8 +1,8 @@
 # Check your first quote
 
-## Try the offline demo
+## Try the demo online or offline
 
-Download and extract the project ZIP. Open **index.html** in your browser. You can inspect three fictional cases and download their documents and reports. All the examples are built into the file, so it also works on a computer without Python. Opening the HTML source on GitHub shows the code. Download the file first.
+[Open the interactive demo](https://haoxuantang500-boop.github.io/QuoteRowCheck/demo/) or [download and extract the project ZIP](https://github.com/haoxuantang500-boop/QuoteRowCheck/releases/tag/v0.1.0). For offline use, open **index.html** in your browser. You can inspect three fictional cases and download their documents and reports. All the examples are built into the file, so it also works on a computer without Python. Opening the HTML source on GitHub shows the code. Download the file first.
 
 ## Run the full app
 

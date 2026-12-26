@@ -34,7 +34,7 @@ quoterowcheck = "quoterowcheck.cli:main"
 packages = ["quoterowcheck"]
 [tool.hatch.build.targets.sdist]
 include = [
-  "/quoterowcheck", "/scripts", "/tests", "/benchmarks", "/tutorial", "/docs",
+  "/quoterowcheck", "/scripts", "/website", "/tests", "/benchmarks", "/tutorial", "/docs",
   "/frontend/src", "/frontend/public", "/frontend/e2e", "/frontend/*.ts",
   "/frontend/screenshots.mjs", "/frontend/.prettierrc.json",
   "/frontend/index.html", "/frontend/*.json", "/frontend/pnpm-lock.yaml",

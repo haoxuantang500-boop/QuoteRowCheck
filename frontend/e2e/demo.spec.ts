@@ -42,3 +42,35 @@ test('portable demo runs offline with all three cases and embedded downloads', a
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   expect(external).toEqual([])
 })
+
+test('public demo supports direct case links and returns to the project', async ({ page }) => {
+  const demo = await readFile(path.resolve('..', 'index.html'), 'utf8')
+  await page.route('**/QuoteRowCheck/demo/', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'text/html; charset=utf-8',
+      body: demo,
+    }),
+  )
+  await page.goto('/QuoteRowCheck/demo/#ocr')
+  await expect(page.locator('.case-summary')).toContainText('3 / £375.00')
+  await expect(page.getByRole('link', { name: 'GitHub' })).toHaveAttribute(
+    'href',
+    'https://github.com/haoxuantang500-boop/QuoteRowCheck',
+  )
+  await page.getByRole('button', { name: /Revision/ }).click()
+  await expect(page).toHaveURL(/#revision$/)
+  await page.reload()
+  await expect(page.locator('.diff-table tbody tr')).toHaveCount(5)
+  await page.getByRole('button', { name: 'Run locally' }).click()
+  await expect(page.getByRole('link', { name: /source release/ })).toHaveAttribute(
+    'href',
+    /\/releases\/latest$/,
+  )
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('link', { name: 'QuoteRowCheck home' })).toHaveAttribute('href', '../')
+  for (const width of [320, 360, 375, 720, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 812 })
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  }
+})
