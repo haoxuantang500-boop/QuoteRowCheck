@@ -16,6 +16,8 @@ Choose one of three fictional cases in the [browser demo](https://haoxuantang500
 
 The demo includes sample documents and downloadable Excel reports. For offline use, download the project and open [index.html](index.html) in a browser. Run the full app on your own computer to review real documents.
 
+[Tell us what you would change](https://github.com/haoxuantang500-boop/QuoteRowCheck/issues/new?template=demo-feedback.yml) after trying a case. GitHub issues are public, so please use fictional examples and keep real quotes private.
+
 ### Run the full app
 
 Open **Start.command** on macOS or **Start.cmd** on Windows with Python 3.12 or uv installed. The first run installs dependencies into a project-local environment. The browser interface is already built.

@@ -45,6 +45,10 @@ def test_public_pages_have_only_sample_assets(tmp_path: Path):
     links = Links()
     links.feed((site / "index.html").read_text(encoding="utf-8"))
     assert "demo/" in links.refs
+    assert (
+        "https://github.com/haoxuantang500-boop/QuoteRowCheck/issues/new?template=demo-feedback.yml"
+        in links.refs
+    )
     for link in links.refs:
         parsed = urlsplit(link)
         if parsed.netloc:

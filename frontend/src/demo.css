@@ -111,6 +111,12 @@
   color: var(--muted);
   font-size: 12px;
 }
+.tour-footer .source-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  font-size: 13px;
+}
 .tour-footer .text-btn {
   margin-left: auto;
 }

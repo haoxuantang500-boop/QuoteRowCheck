@@ -55,7 +55,7 @@ function Guide({ close }: { close: () => void }) {
   return (
     <Modal
       title="Run the full app"
-      subtitle="This offline tour uses precomputed sample results."
+      subtitle="This tour uses precomputed sample results."
       close={close}
       busy=""
       error=""
@@ -310,7 +310,21 @@ function Demo() {
           </>
         )}
         <footer className="tour-footer">
-          <span>Read-only demo · Fictional supplier data · All files included</span>
+          <span>Read-only demo · Fictional supplier data{!hosted && ' · All files included'}</span>
+          {hosted && (
+            <a
+              className="source-link"
+              href={
+                project +
+                '/issues/new?template=demo-feedback.yml&example=' +
+                encodeURIComponent(cases[topic][0])
+              }
+              target="_blank"
+              rel="noreferrer"
+            >
+              Give feedback on GitHub
+            </a>
+          )}
           <button className="text-btn" onClick={() => choose((topic + 1) % 3)}>
             {topic === 2 ? 'Start again' : 'Next case'} <ArrowRight />
           </button>

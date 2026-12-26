@@ -1,0 +1,21 @@
+name: Give feedback on the demo
+description: Suggest a change after trying one of the fictional quotes.
+title: "[Demo] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This is a public conversation.** Use fictional examples only. Please leave out supplier names, contact details, real prices, documents and screenshots of real quotes.
+  - type: input
+    id: example
+    attributes:
+      label: Which example did you try?
+      placeholder: Line arithmetic, PDF vs OCR or Revision
+  - type: textarea
+    id: feedback
+    attributes:
+      label: What would make the review more useful?
+      description: One specific change or a step you found confusing is enough.
+      placeholder: I would like the Excel report to include the old and new units side by side.
+    validations:
+      required: true

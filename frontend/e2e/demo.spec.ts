@@ -40,27 +40,33 @@ test('portable demo runs offline with all three cases and embedded downloads', a
   await page.setViewportSize({ width: 360, height: 800 })
   await page.getByRole('button', { name: /Line arithmetic/ }).click()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  await expect(page.getByRole('link', { name: 'Give feedback on GitHub' })).toHaveCount(0)
   expect(external).toEqual([])
 })
 
 test('public demo supports direct case links and returns to the project', async ({ page }) => {
   const demo = await readFile(path.resolve('..', 'index.html'), 'utf8')
-  await page.route('**/QuoteRowCheck/demo/', (route) =>
+  await page.route(/\/QuoteRowCheck\/demo\/(?:\?[^#]+)?$/, (route) =>
     route.fulfill({
       status: 200,
       contentType: 'text/html; charset=utf-8',
       body: demo,
     }),
   )
-  await page.goto('/QuoteRowCheck/demo/#ocr')
+  await page.goto('/QuoteRowCheck/demo/?private=unused#ocr')
+  const feedback = page.getByRole('link', { name: 'Give feedback on GitHub' })
+  const issue = 'https://github.com/haoxuantang500-boop/QuoteRowCheck/issues/new?template=demo-feedback.yml'
+  await expect(feedback).toHaveAttribute('href', issue + '&example=PDF%20vs%20OCR')
+  await expect(feedback).toHaveAttribute('rel', 'noreferrer')
   await expect(page.locator('.case-summary')).toContainText('3 / £375.00')
-  await expect(page.getByRole('link', { name: 'GitHub' })).toHaveAttribute(
+  await expect(page.getByRole('link', { name: 'GitHub', exact: true })).toHaveAttribute(
     'href',
     'https://github.com/haoxuantang500-boop/QuoteRowCheck',
   )
   await page.getByRole('button', { name: /Revision/ }).click()
   await expect(page).toHaveURL(/#revision$/)
   await page.reload()
+  await expect(feedback).toHaveAttribute('href', issue + '&example=Revision')
   await expect(page.locator('.diff-table tbody tr')).toHaveCount(5)
   await page.getByRole('button', { name: 'Run locally' }).click()
   await expect(page.getByRole('link', { name: /source release/ })).toHaveAttribute(
@@ -73,4 +79,6 @@ test('public demo supports direct case links and returns to the project', async 
     await page.setViewportSize({ width, height: 812 })
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   }
+  await page.getByRole('button', { name: /Line arithmetic/ }).click()
+  await expect(feedback).toHaveAttribute('href', issue + '&example=Line%20arithmetic')
 })
